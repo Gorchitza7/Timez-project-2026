@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+build/
+package-lock.json
+next-env.d.ts
+*.tsbuildinfo
+docs/ARCHITECTURE.md
+docs/AI_TECHNOLOGIES.md
+docs/TZ_TIMEZ.md
+DESIGN.md

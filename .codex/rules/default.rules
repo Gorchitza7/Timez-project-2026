@@ -1,0 +1,184 @@
+# TIMEZ: ограничения команд вне sandbox. Нет правил allow.
+# Загрузка при новом запуске Codex из доверенного project .codex layer.
+# Это точные префиксы, не анализатор shell/SQL. Формы с флагами перед
+# подкомандой, алиасы, произвольные скрипты и MCP не покрыты автоматически.
+# Не обходить политику; применять те же ограничения по AGENTS.md.
+# Для миграций использовать npm run db:migrate / db:deploy после согласования.
+# Документация: https://learn.chatgpt.com/docs/agent-configuration/rules
+
+prefix_rule(
+    pattern = ["npm", ["install", "i", "add", "ci", "uninstall", "un", "remove", "rm", "update", "up"]],
+    decision = "prompt",
+    justification = "Подтвердите установку, удаление или обновление зависимостей TIMEZ.",
+    match = ["npm ci", "npm install zod", "npm uninstall zod"],
+    not_match = ["npm run lint", "npm view next version"],
+)
+
+prefix_rule(
+    pattern = ["npm", "audit", "fix"],
+    decision = "prompt",
+    justification = "Исправление audit изменяет зависимости: требуется подтверждение.",
+    match = ["npm audit fix"],
+    not_match = ["npm audit"],
+)
+
+prefix_rule(
+    pattern = ["npm", "exec"],
+    decision = "prompt",
+    justification = "npm exec может устанавливать пакеты; проверьте целевую команду и подтвердите запуск.",
+    match = ["npm exec -- prisma migrate deploy"],
+)
+
+prefix_rule(
+    pattern = ["npx"],
+    decision = "prompt",
+    justification = "npx может устанавливать пакеты; проверьте целевую команду и подтвердите запуск.",
+    match = ["npx prisma migrate deploy"],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Подтвердите публикацию коммитов в указанную удалённую ветку.",
+    match = ["git push origin main"],
+    not_match = ["git status"],
+)
+
+prefix_rule(
+    pattern = ["npm", ["run", "run-script"], ["db:migrate", "db:deploy"]],
+    decision = "prompt",
+    justification = "Подтвердите миграцию и целевую БД; сначала проверьте SQL.",
+    match = ["npm run db:migrate", "npm run db:deploy"],
+    not_match = ["npm run db:generate"],
+)
+
+prefix_rule(
+    pattern = ["prisma", "migrate", ["dev", "deploy", "resolve"]],
+    decision = "prompt",
+    justification = "Подтвердите изменение схемы или истории миграций целевой БД.",
+    match = ["prisma migrate deploy"],
+    not_match = ["prisma migrate status"],
+)
+
+prefix_rule(
+    pattern = ["prisma", "migrate", "reset"],
+    decision = "forbidden",
+    justification = "Сброс БД запрещён; подготовьте сохраняющую данные миграцию.",
+    match = ["prisma migrate reset --force"],
+)
+
+prefix_rule(
+    pattern = ["prisma", "db", "push"],
+    decision = "forbidden",
+    justification = "Изменение схемы в обход миграций и возможная потеря данных запрещены; используйте проверенную миграцию.",
+    match = ["prisma db push --accept-data-loss"],
+)
+
+prefix_rule(
+    pattern = ["./node_modules/.bin/prisma", "migrate", ["dev", "deploy", "resolve"]],
+    decision = "prompt",
+    justification = "Подтвердите изменение схемы или истории миграций целевой БД.",
+    match = ["./node_modules/.bin/prisma migrate deploy"],
+    not_match = ["./node_modules/.bin/prisma migrate status"],
+)
+
+prefix_rule(
+    pattern = ["./node_modules/.bin/prisma", "migrate", "reset"],
+    decision = "forbidden",
+    justification = "Сброс БД запрещён; подготовьте сохраняющую данные миграцию.",
+    match = ["./node_modules/.bin/prisma migrate reset --force"],
+)
+
+prefix_rule(
+    pattern = ["./node_modules/.bin/prisma", "db", "push"],
+    decision = "forbidden",
+    justification = "Изменение схемы в обход миграций и возможная потеря данных запрещены; используйте проверенную миграцию.",
+    match = ["./node_modules/.bin/prisma db push --accept-data-loss"],
+)
+
+prefix_rule(
+    pattern = ["npx", "prisma", "migrate", ["dev", "deploy", "resolve"]],
+    decision = "prompt",
+    justification = "Подтвердите изменение схемы или истории миграций целевой БД.",
+    match = ["npx prisma migrate deploy"],
+    not_match = ["npx prisma migrate status"],
+)
+
+prefix_rule(
+    pattern = ["npx", "prisma", "migrate", "reset"],
+    decision = "forbidden",
+    justification = "Сброс БД запрещён; подготовьте сохраняющую данные миграцию.",
+    match = ["npx prisma migrate reset --force"],
+)
+
+prefix_rule(
+    pattern = ["npx", "prisma", "db", "push"],
+    decision = "forbidden",
+    justification = "Изменение схемы в обход миграций и возможная потеря данных запрещены; используйте проверенную миграцию.",
+    match = ["npx prisma db push --accept-data-loss"],
+)
+
+prefix_rule(
+    pattern = ["npm", ["run", "run-script"], ["db:reset", "db:push"]],
+    decision = "forbidden",
+    justification = "Сброс БД и обход миграций запрещены, в том числе через npm-скрипты.",
+    match = ["npm run db:reset", "npm run db:push"],
+)
+
+prefix_rule(
+    pattern = [["rm", "/bin/rm", "unlink", "dropdb"]],
+    decision = "forbidden",
+    justification = "Прямое удаление файлов/БД запрещено; для файлов подготовьте адресную проверяемую правку, для БД — сохраняющую данные миграцию.",
+    match = ["rm -rf docs", "/bin/rm -rf prisma", "dropdb timez"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", ["--hard", "--merge", "--keep"]],
+    decision = "forbidden",
+    justification = "Сброс рабочего дерева запрещён; сохраняйте изменения и используйте проверяемые правки.",
+    match = ["git reset --hard HEAD"],
+    not_match = ["git status"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean", ["-f", "-fd", "-df", "-fx", "-xf", "-fdx", "-xdf", "-ffdx", "--force"]],
+    decision = "forbidden",
+    justification = "Удаление неотслеживаемых файлов запрещено; используйте git clean -n для просмотра.",
+    match = ["git clean -fdx"],
+    not_match = ["git clean -nd"],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", ["--", "."]],
+    decision = "forbidden",
+    justification = "Отбрасывание изменений запрещено; используйте адресную правку.",
+    match = ["git checkout -- ."],
+)
+
+prefix_rule(
+    pattern = ["git", "restore"],
+    decision = "forbidden",
+    justification = "Восстановление с потерей изменений запрещено; используйте проверяемые правки.",
+    match = ["git restore ."],
+)
+
+prefix_rule(
+    pattern = ["git", ["rebase", "filter-branch"]],
+    decision = "forbidden",
+    justification = "Переписывание истории запрещено; сохраняйте историю отдельными коммитами.",
+    match = ["git rebase -i HEAD~3"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "--force-with-lease", "-f", "--mirror", "--delete", "-d"]],
+    decision = "forbidden",
+    justification = "Принудительная публикация или удаление удалённых веток запрещены; обычный push требует подтверждения.",
+    match = ["git push --force"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", "origin", ["--force", "--force-with-lease", "-f", "--mirror", "--delete", "-d"]],
+    decision = "forbidden",
+    justification = "Принудительная публикация или удаление удалённых веток запрещены; обычный push требует подтверждения.",
+    match = ["git push origin --force"],
+)
