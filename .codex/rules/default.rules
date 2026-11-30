@@ -97,14 +97,6 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["npx", "prisma", "migrate", ["dev", "deploy", "resolve"]],
-    decision = "prompt",
-    justification = "Подтвердите изменение схемы или истории миграций целевой БД.",
-    match = ["npx prisma migrate deploy"],
-    not_match = ["npx prisma migrate status"],
-)
-
-prefix_rule(
     pattern = ["npx", "prisma", "migrate", "reset"],
     decision = "forbidden",
     justification = "Сброс БД запрещён; подготовьте сохраняющую данные миграцию.",
@@ -119,17 +111,17 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["npm", ["run", "run-script"], ["db:reset", "db:push"]],
-    decision = "forbidden",
-    justification = "Сброс БД и обход миграций запрещены, в том числе через npm-скрипты.",
-    match = ["npm run db:reset", "npm run db:push"],
+    pattern = [["rm", "/bin/rm", "unlink"]],
+    decision = "prompt",
+    justification = "Подтвердите удаление указанных файлов или каталогов.",
+    match = ["rm -rf docs", "/bin/rm -rf prisma", "unlink file.txt"],
 )
 
 prefix_rule(
-    pattern = [["rm", "/bin/rm", "unlink", "dropdb"]],
+    pattern = ["dropdb"],
     decision = "forbidden",
-    justification = "Прямое удаление файлов/БД запрещено; для файлов подготовьте адресную проверяемую правку, для БД — сохраняющую данные миграцию.",
-    match = ["rm -rf docs", "/bin/rm -rf prisma", "dropdb timez"],
+    justification = "Удаление БД запрещено; используйте сохраняющую данные миграцию.",
+    match = ["dropdb timez"],
 )
 
 prefix_rule(
@@ -157,8 +149,8 @@ prefix_rule(
 
 prefix_rule(
     pattern = ["git", "restore"],
-    decision = "forbidden",
-    justification = "Восстановление с потерей изменений запрещено; используйте проверяемые правки.",
+    decision = "prompt",
+    justification = "Подтвердите восстановление указанных файлов с учётом возможной потери изменений.",
     match = ["git restore ."],
 )
 
