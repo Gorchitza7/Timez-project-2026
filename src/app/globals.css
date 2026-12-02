@@ -1,5 +1,83 @@
 @import "tailwindcss";
 
+/* Шапка и меню: точные значения DESIGN.md §5–6.3. */
+@theme static {
+  --text-logo-caption: 0.5625rem;
+  --text-logo-caption--line-height: 0.75rem;
+  --tracking-menu: 0.1em;
+  --spacing-menu-models: 62vh;
+  --blur-header: 14px;
+}
+
+@layer components {
+  .site-header {
+    border-color: transparent;
+    transition:
+      transform 0.38s var(--ease-boutique),
+      background-color 0.3s,
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .site-header[data-state="pinned"] {
+    background: color-mix(in srgb, var(--color-emerald) 97%, transparent);
+    backdrop-filter: blur(var(--blur-header));
+    border-color: color-mix(in srgb, var(--color-gold) 28%, transparent);
+    box-shadow: var(--shadow-header);
+  }
+  .site-header[data-state="hidden"] {
+    transform: translateY(-100%);
+  }
+  .site-header:focus-within {
+    transform: translateY(0);
+  }
+  .header-link {
+    position: relative;
+  }
+  .header-link:hover {
+    color: var(--color-gold);
+  }
+  .header-link::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 1.5px;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.32s var(--ease-boutique);
+  }
+  .header-link:hover::after,
+  .header-link[data-active="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .watches-panel {
+    overflow-anchor: none;
+    max-height: calc(100dvh - var(--header-h));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-14px);
+    transition:
+      opacity 0.28s ease,
+      transform 0.34s var(--ease-boutique),
+      visibility 0.34s;
+  }
+  .menu-backdrop {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.28s ease,
+      visibility 0.28s;
+  }
+  .watches-panel[data-open="true"],
+  .menu-backdrop[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
 /* Палитра, типографика, формы, движение */
 @theme static {
   /* Сброс стандартной палитры Tailwind */

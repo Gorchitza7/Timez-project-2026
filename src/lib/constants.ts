@@ -1,3 +1,5 @@
+export const POPULAR_MODELS_LIMIT = 6;
+
 export const Availability = {
   IN_STOCK: "IN_STOCK",
   ON_ORDER: "ON_ORDER",
