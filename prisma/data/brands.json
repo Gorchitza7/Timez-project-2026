@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "casio",
+    "name": "Casio",
+    "imagePath": null,
+    "showOnBrandsPage": true
+  },
+  {
+    "slug": "timex",
+    "name": "Timex",
+    "imagePath": null,
+    "showOnBrandsPage": true
+  },
+  {
+    "slug": "orient",
+    "name": "Orient",
+    "imagePath": null,
+    "showOnBrandsPage": true
+  },
+  {
+    "slug": "seiko",
+    "name": "Seiko",
+    "imagePath": null,
+    "showOnBrandsPage": true
+  },
+  {
+    "slug": "timez",
+    "name": "TIMEZ",
+    "imagePath": null,
+    "showOnBrandsPage": false
+  }
+]

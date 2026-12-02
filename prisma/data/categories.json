@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "digital",
+    "name": "Цифровые"
+  },
+  {
+    "slug": "sport",
+    "name": "Спортивные"
+  },
+  {
+    "slug": "classic",
+    "name": "Классические"
+  },
+  {
+    "slug": "automatic",
+    "name": "Автоматические"
+  },
+  {
+    "slug": "accessories",
+    "name": "Аксессуары"
+  }
+]

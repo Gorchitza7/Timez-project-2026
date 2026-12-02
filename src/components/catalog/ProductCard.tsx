@@ -3,23 +3,24 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "../ui/Badge";
 import { formatPrice } from "@/lib/format";
+import { availabilityLabels, type Availability } from "@/lib/constants";
+import type { BadgeProps } from "../ui/Badge";
 
-export type ProductAvailability = "in_stock" | "on_order" | "out_of_stock";
 export interface ProductCardProps {
   href: string;
   brand: string;
   name: string;
   price: number;
-  availability: ProductAvailability;
+  availability: Availability;
   imageSrc?: string | null;
-  /** Вызывающий компонент передаёт disabled-действие для out_of_stock. */
+  /** Вызывающий компонент передаёт disabled-действие для OUT_OF_STOCK. */
   action: ReactNode;
   imageSizes?: string;
 }
-const availabilityLabels: Record<ProductAvailability, string> = {
-  in_stock: "В наличии",
-  on_order: "Под заказ",
-  out_of_stock: "Нет в наличии",
+const availabilityVariants: Record<Availability, BadgeProps["variant"]> = {
+  IN_STOCK: "in_stock",
+  ON_ORDER: "on_order",
+  OUT_OF_STOCK: "out_of_stock",
 };
 export function ProductCard({
   href,
@@ -38,12 +39,12 @@ export function ProductCard({
           <span className="text-micro font-semibold uppercase tracking-label text-emerald">
             {brand}
           </span>
-          <Badge variant={availability}>
+          <Badge variant={availabilityVariants[availability]}>
             {availabilityLabels[availability]}
           </Badge>
         </div>
         <div
-          className={`relative aspect-square overflow-hidden ${availability === "out_of_stock" ? "opacity-70" : ""}`}
+          className={`relative aspect-square overflow-hidden ${availability === "OUT_OF_STOCK" ? "opacity-70" : ""}`}
         >
           <Image
             src={imageSrc || "/placeholder-product.svg"}
