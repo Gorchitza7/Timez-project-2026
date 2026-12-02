@@ -120,7 +120,7 @@ TIMEZ — мультибрендовый бутик наручных часов 
 
 ## 3. Typography
 
-Три семейства, у каждого строгая роль. Шрифты подключаются через `next/font/google` (с `display: swap`), переменные — `--font-cinzel`, `--font-cormorant`, `--font-jakarta`.
+Три семейства, у каждого строгая роль. Шрифты подключаются через `next/font/google` (с `display: swap`), переменные — `--font-cinzel`, `--font-cormorant`, `--font-manrope`.
 
 ### Cinzel — акцидентный (`--font-display`)
 
@@ -135,12 +135,12 @@ TIMEZ — мультибрендовый бутик наручных часов 
 - Начертания: 400 (основное), 500, 600; курсив 400/500 — для подписей-вставок.
 - Запасной стек: `Georgia, serif`.
 
-### Plus Jakarta Sans — текстовый (`--font-sans`)
+### Manrope — текстовый (`--font-sans`)
 
 - Роль: интерфейс — навигация, кнопки, подписи, поля, цены, описания, таблицы админ-панели.
 - Начертания: 300 (описания на тёмном), 400 (основное), 500 (кнопки, акценты), 600 (цена, счётчик, бренд в карточке).
 - Запасной стек: `-apple-system, BlinkMacSystemFont, system-ui, sans-serif`.
-- **Покрытие кириллицы:** все тексты интерфейса русские, поэтому при создании проекта нужно проверить, что выбранные подмножества шрифтов содержат основную кириллицу (U+0400–045F) для Cormorant Garamond и Plus Jakarta Sans; при отсутствии глифов браузер использует запасной стек, и внешний вид текста изменится.
+- **Покрытие кириллицы:** все тексты интерфейса русские, поэтому при создании проекта нужно проверить, что выбранные подмножества шрифтов содержат основную кириллицу (U+0400–045F) для Cormorant Garamond и Manrope; при отсутствии глифов браузер использует запасной стек, и внешний вид текста изменится.
 
 ### Шкала размеров
 
@@ -690,7 +690,7 @@ TIMEZ — мультибрендовый бутик наручных часов 
 
 ## 12. Tailwind CSS v4
 
-Подключение — в `src/app/globals.css`. Шрифты передаются переменными `next/font` (`--font-cinzel`, `--font-cormorant`, `--font-jakarta`). Сброс стандартной палитры гарантирует, что в проекте используются только токены TIMEZ.
+Подключение — в `src/app/globals.css`. Шрифты передаются переменными `next/font` (`--font-cinzel`, `--font-cormorant`, `--font-manrope`). Сброс стандартной палитры гарантирует, что в проекте используются только токены TIMEZ.
 
 ```css
 @import "tailwindcss";
@@ -796,7 +796,7 @@ TIMEZ — мультибрендовый бутик наручных часов 
 
   --font-display: var(--font-cinzel), "Cormorant Garamond", serif;
   --font-serif: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
   /* Семантические алиасы */
   --color-primary: var(--color-emerald);

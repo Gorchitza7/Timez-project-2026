@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/* Палитра, типографика, формы, движение */
+@theme static {
+  /* Сброс стандартной палитры Tailwind */
+  --color-*: initial;
+
+  /* Изумрудные */
+  --color-emerald: #0d4935;
+  --color-forest: #174b37;
+  --color-emerald-mid: #113a2b;
+  --color-emerald-deep: #0c2e22;
+  --color-emerald-shade: #0b2e22;
+  --color-emerald-moss: #1e382d;
+  --color-emerald-night: #071f17;
+
+  /* Золотые */
+  --color-gold: #c9a45e;
+  --color-gold-light: #dec083;
+  --color-gold-tint: #dfc082;
+  --color-gold-pale: #e8d8b5;
+
+  /* Тёмные нейтральные */
+  --color-noir: #151515;
+  --color-night: #080c0a;
+  --color-night-soft: #090d0b;
+  --color-coal: #181818;
+  --color-graphite: #292929;
+
+  /* Светлые нейтральные */
+  --color-white: #ffffff;
+  --color-surface: #f7f7f5;
+  --color-mist: #f5f7f5;
+  --color-fog: #f2f4f2;
+
+  /* Служебный цвет ошибок */
+  --color-danger: #a63a32;
+
+  /* Размеры текста */
+  --text-micro: 0.625rem; /* 10px */
+  --text-micro--line-height: 1rem;
+  --text-eyebrow: 0.6875rem; /* 11px */
+  --text-eyebrow--line-height: 1rem;
+  --text-nav: 0.8125rem; /* 13px */
+  --text-nav--line-height: 1.25rem;
+  --text-card-title: 1.5rem;
+  --text-card-title--line-height: 1.375;
+  --text-h3--line-height: 1.2;
+  --text-h2--line-height: 1.1;
+  --text-h1--line-height: 1.1;
+  --text-hero--line-height: 1.08;
+  --text-hero--letter-spacing: -0.01em;
+  --text-banner--line-height: 1.1;
+  --text-banner--letter-spacing: -0.025em;
+  --text-quote--line-height: 1.26;
+  --text-total: 1.875rem;
+  --text-total--line-height: 1.2;
+  --text-price--line-height: 1.2;
+
+  /* Трекинг */
+  --tracking-label: 0.14em;
+  --tracking-pill: 0.16em;
+  --tracking-action: 0.2em;
+  --tracking-eyebrow: 0.24em;
+  --tracking-wide: 0.32em;
+  --tracking-logo: 0.34em;
+
+  /* Контейнеры */
+  --container-page: 92.5rem; /* 1480px */
+  --container-page-wide: 100rem; /* 1600px */
+
+  /* Формы */
+  --radius-sharp: 2px;
+
+  /* Тени */
+  --shadow-header: 0 12px 32px rgba(0, 0, 0, 0.3);
+  --shadow-dropdown: 0 30px 60px rgba(0, 0, 0, 0.75);
+  --shadow-drawer: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --shadow-cta:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* Движение */
+  --ease-boutique: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-sweep: sweep 60s linear infinite;
+
+  @keyframes sweep {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* Токены, ссылающиеся на другие переменные */
+@theme inline {
+  /* Адаптивные размеры (значения — в :root ниже) */
+  --text-hero: var(--fs-hero);
+  --text-h1: var(--fs-h1);
+  --text-h2: var(--fs-h2);
+  --text-h3: var(--fs-h3);
+  --text-banner: var(--fs-banner);
+  --text-quote: var(--fs-quote);
+  --text-price: var(--fs-price);
+
+  --font-display: var(--font-cinzel), var(--font-cormorant), serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans:
+    var(--font-manrope), -apple-system, BlinkMacSystemFont, system-ui,
+    sans-serif;
+
+  /* Семантические алиасы */
+  --color-primary: var(--color-emerald);
+  --color-primary-hover: var(--color-gold);
+  --color-accent: var(--color-gold);
+  --color-ink: var(--color-noir);
+  --color-page: var(--color-white);
+  --color-card: var(--color-surface);
+}
+
+/* Адаптивные размеры заголовков: значения переменных меняются по брейкпоинтам */
+:root {
+  --header-h: 4rem;
+
+  --fs-hero: 2.25rem;
+  --fs-h1: 2.25rem;
+  --fs-h2: 2.25rem;
+  --fs-h3: 1.875rem;
+  --fs-banner: 3rem;
+  --fs-quote: 1.5rem;
+  --fs-price: 1.5rem;
+
+  --color-overlay: rgb(21 21 21 / 0.7);
+
+  --gradient-hero:
+    radial-gradient(
+      circle at 72% 48%,
+      rgba(23, 75, 55, 0.9) 0%,
+      rgba(13, 73, 53, 0.68) 38%,
+      rgba(21, 21, 21, 0.98) 78%
+    ),
+    linear-gradient(125deg, #151515 0%, #0d4935 58%, #174b37 100%);
+  --gradient-card-a: linear-gradient(
+    to bottom right,
+    #0d4935,
+    #174b37,
+    #151515
+  );
+  --gradient-card-b: linear-gradient(to bottom left, #151515, #113a2b, #0d4935);
+  --gradient-page-header: linear-gradient(to right, #151515, #0d4935, #174b37);
+  --gradient-banner:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(201, 164, 94, 0.14) 0%,
+      transparent 65%
+    ),
+    linear-gradient(to right, #0d4935, #174b37, #0d4935);
+  --gradient-stage: linear-gradient(to bottom right, #151515, #0c2e22, #0d4935);
+}
+@media (min-width: 40rem) {
+  /* sm */
+  :root {
+    --header-h: 5rem;
+    --fs-hero: 3rem;
+    --fs-h1: 3.75rem;
+    --fs-h2: 3rem;
+    --fs-h3: 2.25rem;
+    --fs-banner: 3.75rem;
+    --fs-quote: 2.25rem;
+    --fs-price: 1.875rem;
+  }
+}
+@media (min-width: 64rem) {
+  /* lg */
+  :root {
+    --fs-banner: 4.5rem; /* 72px */
+    --fs-quote: 2.375rem; /* 38px */
+  }
+}
+@media (min-width: 80rem) {
+  /* xl */
+  :root {
+    --fs-hero: 3.625rem; /* 58px */
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+  body {
+    color: var(--color-noir);
+    background-color: var(--color-white);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-noir);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+    scroll-behavior: auto !important;
+  }
+}
