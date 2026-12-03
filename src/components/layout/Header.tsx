@@ -39,12 +39,14 @@ export function Header({
     let frame = 0;
     const update = () => {
       const y = Math.max(0, window.scrollY);
+      const scrollingUp = y < previousY;
+      const scrollingDown = y > previousY;
       setScrollState((previous) =>
         y <= 40
           ? "top"
-          : y < previousY
+          : scrollingUp
             ? "pinned"
-            : y > previousY && y > 120
+            : scrollingDown && y > 120
               ? "hidden"
               : previous,
       );
