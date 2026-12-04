@@ -25,7 +25,7 @@ export function Hero({
     >
       <div className="relative mx-auto w-full max-w-page shrink-0 px-5 sm:px-10 lg:grid lg:min-h-screen lg:grid-cols-12 lg:items-center lg:gap-5">
         <div className="relative z-10 shrink-0 lg:col-span-5 lg:-translate-y-8 lg:py-28">
-          <p className="text-xs tracking-eyebrow text-gold uppercase sm:text-nav">
+          <p className="text-xs tracking-eyebrow text-gold-light uppercase sm:text-nav">
             {eyebrow}
           </p>
           <h1 id="hero-title" className="mt-6 font-serif text-hero font-normal">
@@ -38,7 +38,12 @@ export function Hero({
             <Button href={primaryAction.href} variant="inverse" size="l" arrow>
               {primaryAction.label}
             </Button>
-            <Button href={secondaryAction.href} variant="outline-gold" size="l">
+            <Button
+              href={secondaryAction.href}
+              variant="outline-gold"
+              size="l"
+              className="text-gold-light!"
+            >
               {secondaryAction.label}
             </Button>
           </div>

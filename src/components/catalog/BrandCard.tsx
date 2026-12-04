@@ -35,7 +35,7 @@ export function BrandCard({
         className="pointer-events-none absolute -right-16 -bottom-16 size-80 rounded-full border border-gold/15"
       />
       <div className="relative z-10 self-end">
-        <Badge variant="model-count">
+        <Badge variant="model-count" className="text-gold-light!">
           {availableModelCount === 0
             ? "Моделей пока нет"
             : `${formatModelCount(availableModelCount)} в наличии`}
@@ -58,7 +58,7 @@ export function BrandCard({
         <h3 className="font-display text-3xl font-normal tracking-label wrap-break-word uppercase transition-colors duration-300 group-hover:text-gold group-focus-visible:text-gold sm:text-4xl">
           {name}
         </h3>
-        <span className="mt-4 inline-flex items-center gap-3 text-eyebrow tracking-action text-gold uppercase">
+        <span className="mt-4 inline-flex items-center gap-3 text-eyebrow tracking-action text-gold-light uppercase">
           Смотреть коллекцию{" "}
           <span
             aria-hidden="true"

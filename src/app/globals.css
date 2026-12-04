@@ -63,7 +63,7 @@
     position: relative;
   }
   .header-link:hover {
-    color: var(--color-gold);
+    color: var(--color-gold-light);
   }
   .header-link::after {
     content: "";
@@ -377,4 +377,17 @@
   transform: translateY(-50%);
   width: calc(100% - var(--spacing) * 8);
   max-height: calc(100dvh - var(--spacing) * 16);
+}
+
+/* Лента главной: DESIGN.md §6.6, §6.11. */
+@theme static {
+  --spacing-popular-mobile: 17.1875rem;
+  --spacing-popular-tablet: 19.375rem;
+  --spacing-popular-desktop: 20.625rem;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

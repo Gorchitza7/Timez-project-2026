@@ -25,7 +25,7 @@ export function ShowcaseSplit({ items }: ShowcaseSplitProps) {
             className={`group flex min-h-130 min-w-0 flex-col border border-gold/25 p-8 text-white sm:min-h-150 sm:p-12 ${index === 0 ? "bg-showcase-one" : "bg-showcase-two"}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <p className="text-xs tracking-eyebrow text-gold uppercase">
+              <p className="text-xs tracking-eyebrow text-gold-light uppercase">
                 {item.eyebrow}
               </p>
               <p className="text-eyebrow text-white/60">{item.caption}</p>
@@ -47,7 +47,7 @@ export function ShowcaseSplit({ items }: ShowcaseSplitProps) {
                   {item.description}
                 </p>
               </div>
-              <span className="inline-flex min-h-11 items-center gap-3 text-eyebrow tracking-action text-gold uppercase">
+              <span className="inline-flex min-h-11 items-center gap-3 text-eyebrow tracking-action text-gold-light uppercase">
                 Смотреть{" "}
                 <span
                   aria-hidden="true"

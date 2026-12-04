@@ -14,7 +14,7 @@ export interface ProductCardProps {
   availability: Availability;
   imageSrc?: string | null;
   /** Вызывающий компонент передаёт disabled-действие для OUT_OF_STOCK. */
-  action: ReactNode;
+  action?: ReactNode;
   imageSizes?: string;
 }
 const availabilityVariants: Record<Availability, BadgeProps["variant"]> = {
@@ -56,7 +56,7 @@ export function ProductCard({
         </div>
       </Link>
       <div className="grid gap-4 border-t border-noir/10 bg-white p-6">
-        <h3 className="font-serif text-card-title font-normal wrap-break-word">
+        <h3 className="font-serif lining-nums text-card-title font-normal wrap-break-word">
           <Link href={href} className="hover:text-emerald">
             {name}
           </Link>
@@ -64,7 +64,7 @@ export function ProductCard({
         <p className="text-base font-semibold text-noir">
           {formatPrice(price)}
         </p>
-        <div>{action}</div>
+        {action != null ? <div>{action}</div> : null}
       </div>
     </article>
   );

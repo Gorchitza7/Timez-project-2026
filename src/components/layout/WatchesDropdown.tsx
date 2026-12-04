@@ -70,7 +70,7 @@ export function WatchesDropdown({
                 <p className="text-micro text-gold uppercase">
                   {product.brand.name}
                 </p>
-                <p className="mt-1 text-sm break-words transition-colors group-hover:text-gold">
+                <p className="mt-1 text-sm lining-nums break-words transition-colors group-hover:text-gold">
                   {product.name}
                 </p>
                 <p className="mt-1 text-xs text-white/50">

@@ -182,7 +182,7 @@ export function Header({
             aria-label={open ? "Закрыть меню" : "Открыть меню"}
             aria-expanded={open}
             aria-controls={menuId}
-            className="flex size-11 items-center justify-center justify-self-start hover:text-gold lg:hidden"
+            className="flex size-11 items-center justify-center justify-self-start hover:text-gold-light lg:hidden"
             onClick={(event) => {
               opener.current = event.currentTarget;
               setOpen(!open);
@@ -204,13 +204,13 @@ export function Header({
           <Link
             href="/"
             aria-label="TIMEZ — главная"
-            className="flex min-h-11 flex-col items-center justify-center justify-self-center hover:text-gold"
+            className="flex min-h-11 flex-col items-center justify-center justify-self-center hover:text-gold-light"
             onClick={() => setOpen(false)}
           >
             <span className="font-display text-2xl font-medium tracking-logo">
               TIMEZ
             </span>
-            <span className="text-logo-caption tracking-action whitespace-nowrap text-gold/90 uppercase">
+            <span className="text-logo-caption tracking-action whitespace-nowrap text-gold-light uppercase">
               Часовой бутик
             </span>
           </Link>
