@@ -3,14 +3,18 @@ import Link from "next/link";
 export interface BreadcrumbsProps {
   items: readonly { label: string; href?: string }[];
   ariaLabel?: string;
+  tone?: "dark" | "light";
 }
 export function Breadcrumbs({
   items,
   ariaLabel = "Хлебные крошки",
+  tone = "dark",
 }: BreadcrumbsProps) {
   return (
     <nav aria-label={ariaLabel}>
-      <ol className="flex flex-wrap items-center gap-2 text-eyebrow uppercase tracking-eyebrow text-gold">
+      <ol
+        className={`flex flex-wrap items-center gap-2 text-eyebrow uppercase tracking-eyebrow ${tone === "dark" ? "text-gold-light" : "text-emerald"}`}
+      >
         {items.map((item, index) => (
           <li
             key={`${item.href ?? "current"}-${index}`}

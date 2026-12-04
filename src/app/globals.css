@@ -47,7 +47,7 @@
       border-color 0.3s,
       box-shadow 0.3s;
   }
-  .site-header[data-state="pinned"] {
+  .site-header[data-surface="solid"] {
     background: color-mix(in srgb, var(--color-emerald) 97%, transparent);
     backdrop-filter: blur(var(--blur-header));
     border-color: color-mix(in srgb, var(--color-gold) 28%, transparent);
@@ -55,6 +55,7 @@
   }
   .site-header[data-state="hidden"] {
     transform: translateY(-100%);
+    transition-property: transform;
   }
   .site-header:focus-within {
     transform: translateY(0);

@@ -63,6 +63,17 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   return products.find((product) => product.slug === slug) ?? null;
 }
 
+export async function getAvailableCategoryCount(
+  category: string,
+): Promise<number> {
+  const products = await listProducts({ category });
+  return products.filter(
+    (product) =>
+      product.availability === "IN_STOCK" ||
+      product.availability === "ON_ORDER",
+  ).length;
+}
+
 export async function getSimilarProducts(slug: string): Promise<Product[]> {
   const products = await listProducts();
   const current = products.find((product) => product.slug === slug);

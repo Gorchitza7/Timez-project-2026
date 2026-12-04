@@ -48,7 +48,9 @@ export function Header({
             ? "pinned"
             : scrollingDown && y > 120
               ? "hidden"
-              : previous,
+              : previous === "top"
+                ? "pinned"
+                : previous,
       );
       previousY = y;
       frame = 0;
@@ -65,7 +67,7 @@ export function Header({
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [pathname]);
 
   function closeWithFocus() {
     setOpen(false);
@@ -126,6 +128,9 @@ export function Header({
     <div ref={root}>
       <header
         data-state={state}
+        data-surface={
+          pathname === "/" && state === "top" ? "transparent" : "solid"
+        }
         className="site-header fixed inset-x-0 top-0 z-50 h-(--header-h) border-b text-white"
       >
         <div className="mx-auto grid h-full max-w-page grid-cols-3 items-center px-5 sm:px-10">
