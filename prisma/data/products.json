@@ -9,7 +9,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/products/casio.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-02",
@@ -21,7 +26,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/products/casio.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-03",
@@ -33,7 +43,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/products/casio.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-04",
@@ -45,7 +60,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/products/casio.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-05",
@@ -57,7 +77,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/products/timex-01.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-06",
@@ -69,7 +94,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/products/timex-02.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-07",
@@ -81,7 +111,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/products/timex-01.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-08",
@@ -93,7 +128,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/products/casio.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-09",
@@ -105,7 +145,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/brands/orient.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-10",
@@ -117,7 +162,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/brands/orient.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-11",
@@ -129,7 +179,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/brands/seiko.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-12",
@@ -141,7 +196,12 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/brands/seiko.png",
+        "position": 0
+      }
+    ]
   },
   {
     "id": "product-13",
@@ -177,6 +237,11 @@
     "availability": "IN_STOCK",
     "description": "",
     "characteristics": [],
-    "photos": []
+    "photos": [
+      {
+        "path": "/images/temp/brands/accessories.png",
+        "position": 0
+      }
+    ]
   }
 ]

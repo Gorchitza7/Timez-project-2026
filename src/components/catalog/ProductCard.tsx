@@ -16,6 +16,7 @@ export interface ProductCardProps {
   /** Вызывающий компонент передаёт disabled-действие для OUT_OF_STOCK. */
   action?: ReactNode;
   imageSizes?: string;
+  characteristics?: readonly { name: string; value: string }[];
 }
 const availabilityVariants: Record<Availability, BadgeProps["variant"]> = {
   IN_STOCK: "in_stock",
@@ -30,6 +31,7 @@ export function ProductCard({
   availability,
   imageSrc,
   action,
+  characteristics = [],
   imageSizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
 }: ProductCardProps) {
   return (
@@ -61,6 +63,14 @@ export function ProductCard({
             {name}
           </Link>
         </h3>
+        {characteristics.length > 0 ? (
+          <p className="text-xs text-noir/70">
+            {characteristics
+              .slice(0, 3)
+              .map((item) => item.value)
+              .join(" · ")}
+          </p>
+        ) : null}
         <p className="text-base font-semibold text-noir">
           {formatPrice(price)}
         </p>

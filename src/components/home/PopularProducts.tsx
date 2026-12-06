@@ -26,6 +26,7 @@ export function PopularProducts({
                 price={product.price}
                 availability={product.availability}
                 imageSrc={product.photos[0]?.path}
+                characteristics={product.characteristics}
                 imageSizes="(min-width: 1024px) 330px, (min-width: 640px) 310px, 275px"
               />
             </li>
