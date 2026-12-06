@@ -16,6 +16,7 @@ export interface ProductCardProps {
   /** Вызывающий компонент передаёт disabled-действие для OUT_OF_STOCK. */
   action?: ReactNode;
   imageSizes?: string;
+  imageLoading?: "eager" | "lazy";
   characteristics?: readonly { name: string; value: string }[];
 }
 const availabilityVariants: Record<Availability, BadgeProps["variant"]> = {
@@ -33,6 +34,7 @@ export function ProductCard({
   action,
   characteristics = [],
   imageSizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+  imageLoading = "lazy",
 }: ProductCardProps) {
   return (
     <article className="group min-w-0 border border-noir/10 bg-surface transition-colors duration-300 hover:border-gold focus-within:border-gold">
@@ -53,6 +55,7 @@ export function ProductCard({
             alt={`${brand} ${name}`}
             fill
             sizes={imageSizes}
+            loading={imageLoading}
             className="object-contain transition-transform duration-500 ease-boutique group-hover:scale-105 group-focus-within:scale-105"
           />
         </div>

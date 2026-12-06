@@ -14,7 +14,7 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
     );
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
-      {products.map((product) => (
+      {products.map((product, index) => (
         <ProductCard
           key={product.id}
           href={`/product/${product.slug}`}
@@ -23,6 +23,8 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
           price={product.price}
           availability={product.availability}
           imageSrc={product.photos[0]?.path}
+          // Первый ряд содержит до трёх карточек (1 / sm:2 / lg:3).
+          imageLoading={index < 3 ? "eager" : "lazy"}
           characteristics={product.characteristics}
         />
       ))}

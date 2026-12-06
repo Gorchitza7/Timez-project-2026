@@ -32,6 +32,7 @@ export default function RootLayout({
   return (
     <html
       lang="ru"
+      data-scroll-behavior="smooth"
       className={`${cinzel.variable} ${cormorant.variable} ${manrope.variable}`}
     >
       <body>{children}</body>
