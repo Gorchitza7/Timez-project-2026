@@ -37,8 +37,12 @@ export function ProductCard({
   imageLoading = "lazy",
 }: ProductCardProps) {
   return (
-    <article className="group min-w-0 border border-noir/10 bg-surface transition-colors duration-300 hover:border-gold focus-within:border-gold">
-      <Link href={href} className="block p-7" aria-label={`${brand} ${name}`}>
+    <article className="group @container flex h-full min-w-0 flex-col border border-noir/10 bg-white transition-colors duration-300 hover:border-gold focus-within:border-gold">
+      <Link
+        href={href}
+        className="block shrink-0 bg-surface p-7"
+        aria-label={`${brand} ${name}`}
+      >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <span className="text-micro font-semibold uppercase tracking-label text-emerald">
             {brand}
@@ -60,10 +64,10 @@ export function ProductCard({
           />
         </div>
       </Link>
-      <div className="grid gap-4 border-t border-noir/10 bg-white p-6">
-        <h3 className="font-serif lining-nums text-card-title font-normal wrap-break-word">
+      <div className="flex flex-1 flex-col gap-4 border-t border-noir/10 bg-white p-6">
+        <h3 className="font-serif lining-nums text-lg font-normal wrap-normal @3xs:text-card-title">
           <Link href={href} className="hover:text-emerald">
-            {name}
+            {name.replaceAll("-", "\u2011")}
           </Link>
         </h3>
         {characteristics.length > 0 ? (
@@ -74,7 +78,7 @@ export function ProductCard({
               .join(" · ")}
           </p>
         ) : null}
-        <p className="text-base font-semibold text-noir">
+        <p className="mt-auto text-base font-semibold text-noir">
           {formatPrice(price)}
         </p>
         {action != null ? <div>{action}</div> : null}

@@ -4,8 +4,6 @@ import { catalogFilterHref, type CatalogFilterOption } from "@/lib/catalog";
 export interface CatalogFiltersProps {
   brands: readonly CatalogFilterOption[];
   categories: readonly CatalogFilterOption[];
-  allBrandsCount: number;
-  allCategoriesCount: number;
   brand?: string;
   category?: string;
   query: string;
@@ -14,8 +12,6 @@ export interface CatalogFiltersProps {
 export function CatalogFilters({
   brands,
   categories,
-  allBrandsCount,
-  allCategoriesCount,
   brand,
   category,
   query,
@@ -26,14 +22,14 @@ export function CatalogFilters({
       label: "Бренды",
       options: brands,
       selected: brand,
-      count: allBrandsCount,
+      allLabel: "Все бренды",
     },
     {
       key: "category",
       label: "Категории",
       options: categories,
       selected: category,
-      count: allCategoriesCount,
+      allLabel: "Все категории",
     },
   ] as const;
   return (
@@ -45,13 +41,16 @@ export function CatalogFilters({
           className="flex gap-2 overflow-x-auto p-1 md:flex-wrap md:overflow-visible"
         >
           {[
-            { slug: undefined, name: "Все", count: row.count },
+            { slug: undefined, name: row.allLabel, count: 0 },
             ...row.options,
           ].map((option) => {
             const active = row.selected === option.slug;
             const disabled = option.slug !== undefined && option.count === 0;
             const classes = `inline-flex min-h-11 shrink-0 items-center border px-4 py-2 text-xs uppercase tracking-pill ${disabled ? "cursor-not-allowed border-noir/10 bg-surface text-noir/70" : active ? "border-emerald bg-emerald text-white" : "border-noir/15 bg-white text-noir transition-colors hover:border-gold"}`;
-            const label = `${option.name} (${option.count})`;
+            const label =
+              option.slug === undefined
+                ? option.name
+                : `${option.name} (${option.count})`;
             return disabled ? (
               <span key={option.slug} aria-disabled="true" className={classes}>
                 {label}

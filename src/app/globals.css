@@ -11,6 +11,14 @@
 @utility bg-hero {
   background: var(--gradient-hero);
 }
+
+@utility bg-product-stage {
+  background: var(--gradient-stage);
+}
+
+@utility min-h-product-stage {
+  min-height: calc(100dvh - var(--header-h));
+}
 /* Короткий переход у верхнего края изображения; дальше полная непрозрачность. */
 @utility mask-hero-edge {
   mask-image: linear-gradient(

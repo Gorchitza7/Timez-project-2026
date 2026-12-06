@@ -44,9 +44,9 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
       <div className="mx-auto max-w-page px-5 sm:px-10">
         <section
           aria-label="Фильтры и сортировка"
-          className="flex flex-col gap-4 border-b border-noir/10 py-6 md:flex-row md:items-start"
+          className="flex flex-col gap-4 border-b border-noir/10 py-6 xl:flex-row xl:flex-wrap xl:items-start"
         >
-          <div className="min-w-0 md:flex-1">
+          <div className="min-w-0 xl:flex-1 xl:basis-128">
             <CatalogFilters
               {...filters}
               brand={options.brand}
@@ -54,7 +54,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
               query={catalogQuery(params)}
             />
           </div>
-          <div className="flex min-w-0 items-center gap-4 overflow-x-auto p-1 text-xs uppercase tracking-pill text-noir/70 md:w-1/2 lg:w-auto lg:max-w-2/3">
+          <div className="flex w-auto min-w-0 max-w-full shrink-0 items-center justify-start gap-4 p-1 text-xs uppercase tracking-pill text-noir/70 max-xl:flex-wrap max-xl:self-start xl:justify-between">
             <p className="shrink-0 whitespace-nowrap" role="status">
               Показано: {products.length}
             </p>

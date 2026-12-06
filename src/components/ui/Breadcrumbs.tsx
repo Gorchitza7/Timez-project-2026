@@ -21,7 +21,7 @@ export function Breadcrumbs({
             className="flex items-center gap-2"
           >
             {index > 0 ? <span aria-hidden="true">/</span> : null}
-            {item.href && index < items.length - 1 ? (
+            {item.href ? (
               <Link
                 href={item.href}
                 className="relative touch-target hover:underline"
