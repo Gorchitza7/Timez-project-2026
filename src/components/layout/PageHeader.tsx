@@ -8,7 +8,6 @@ export interface PageHeaderProps {
   breadcrumbs: BreadcrumbsProps["items"];
   count?: number;
   description?: string;
-  variant?: "default" | "about";
 }
 
 export function PageHeader({
@@ -16,12 +15,9 @@ export function PageHeader({
   breadcrumbs,
   count,
   description,
-  variant = "default",
 }: PageHeaderProps) {
   return (
-    <header
-      className={`border-b border-gold/25 text-white ${variant === "about" ? "bg-noir py-20 sm:py-28" : "bg-linear-to-r from-noir via-emerald to-forest py-14 sm:py-20"}`}
-    >
+    <header className="border-b border-gold/25 bg-linear-to-r from-noir via-emerald to-forest py-14 text-white sm:py-20">
       <div className="mx-auto max-w-page px-5 sm:px-10">
         <Breadcrumbs items={breadcrumbs} tone="dark" />
         <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

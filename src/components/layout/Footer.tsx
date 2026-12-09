@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatPhone } from "@/lib/format";
 import type { Brand, Category } from "@/lib/validation/product";
 import type { ShopInfo } from "@/lib/validation/shop-info";
 
@@ -97,7 +98,7 @@ export function Footer({ brands, categories, contacts }: FooterProps) {
                       href={`tel:${phone.replace(/[\s().-]/g, "")}`}
                       className={linkClassName}
                     >
-                      {phone}
+                      {formatPhone(phone)}
                     </a>
                   </li>
                 ) : null}
@@ -114,14 +115,24 @@ export function Footer({ brands, categories, contacts }: FooterProps) {
                 ) : null}
                 {telegram ? (
                   <li>
-                    <a href={telegram} className={linkClassName}>
+                    <a
+                      href={telegram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClassName}
+                    >
                       Telegram
                     </a>
                   </li>
                 ) : null}
                 {instagram ? (
                   <li>
-                    <a href={instagram} className={linkClassName}>
+                    <a
+                      href={instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClassName}
+                    >
                       Instagram
                     </a>
                   </li>
@@ -130,7 +141,7 @@ export function Footer({ brands, categories, contacts }: FooterProps) {
             </section>
           ) : null}
         </div>
-        <p className="py-6 text-center text-xs text-white/45">
+        <p className="py-6 text-center text-xs text-white/60">
           © {new Date().getFullYear()} TIMEZ
         </p>
       </div>

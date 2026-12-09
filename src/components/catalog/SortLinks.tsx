@@ -30,7 +30,7 @@ export function SortLinks({ value, query }: SortLinksProps) {
                 key={option.value}
                 href={`/catalog?${params.toString()}`}
                 aria-current={active ? "true" : undefined}
-                className={`relative inline-flex min-h-9 shrink-0 items-center whitespace-nowrap border-r border-noir/20 px-3 py-2 text-xs transition-colors last:border-r-0 focus-visible:z-10 ${active ? "bg-emerald text-white" : "bg-white text-noir/70 hover:z-10 hover:text-gold hover:outline hover:outline-1 hover:outline-gold"}`}
+                className={`relative inline-flex min-h-9 shrink-0 items-center whitespace-nowrap border-r border-noir/20 px-3 py-2 text-xs transition-colors last:border-r-0 focus-visible:z-10 ${active ? "bg-emerald text-white" : "bg-white text-noir/70 hover:z-10 hover:text-emerald hover:outline hover:outline-1 hover:outline-gold"}`}
               >
                 {option.label}
               </Link>

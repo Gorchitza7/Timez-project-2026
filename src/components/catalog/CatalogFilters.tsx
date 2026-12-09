@@ -46,7 +46,7 @@ export function CatalogFilters({
           ].map((option) => {
             const active = row.selected === option.slug;
             const disabled = option.slug !== undefined && option.count === 0;
-            const classes = `inline-flex min-h-11 shrink-0 items-center border px-4 py-2 text-xs uppercase tracking-pill ${disabled ? "cursor-not-allowed border-noir/10 bg-surface text-noir/70" : active ? "border-emerald bg-emerald text-white" : "border-noir/15 bg-white text-noir transition-colors hover:border-gold"}`;
+            const classes = `inline-flex min-h-11 shrink-0 items-center border px-4 py-2 text-xs uppercase tracking-pill ${disabled ? "cursor-not-allowed border-noir/10 bg-surface text-noir/70" : active ? "border-emerald bg-emerald text-white" : "border-noir/15 bg-white text-noir transition-colors hover:border-gold hover:text-emerald"}`;
             const label =
               option.slug === undefined
                 ? option.name

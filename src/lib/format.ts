@@ -27,3 +27,11 @@ export function formatModelCount(count: number): string {
           : "моделей";
   return `${count} ${word}`;
 }
+
+export function formatPhone(value: string): string {
+  const phone = value.trim().replace(/[\s().-]/g, "");
+  return phone.replace(
+    /^(\+380)(\d{2})(\d{3})(\d{2})(\d{2})$/,
+    "$1 $2 $3 $4 $5",
+  );
+}

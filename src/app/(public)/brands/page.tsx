@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { BrandCard, type BrandCardProps } from "@/components/catalog/BrandCard";
+import { BrandCard } from "@/components/catalog/BrandCard";
 import { PageHeader } from "@/components/layout/PageHeader";
+import {
+  brandPresentation,
+  orderBrands,
+} from "@/components/catalog/brand-presentation";
 import { Badge } from "@/components/ui/Badge";
 import { formatModelCount } from "@/lib/format";
 import { getBrandsWithCounts } from "@/server/catalog/brands";
@@ -19,47 +23,6 @@ const content = {
   title: "Бренды",
   description:
     "Выберите часовой дом или категорию аксессуаров, чтобы просмотреть модели в наличии.",
-  brands: [
-    {
-      slug: "timex",
-      eyebrow: "США · Основан в 1854",
-      description:
-        "Американское часовое наследие, механическая надёжность и архитектурная точность корпусов.",
-      imageSrc: "/images/temp/brands/timex.png",
-      imageAlt: "Часы Timex",
-      gradientVariant: 1,
-    },
-    {
-      slug: "casio",
-      eyebrow: "Япония · Основан в 1946",
-      description:
-        "Абсолютная точность, ударопрочная инженерия G-Shock и стальные хронографы.",
-      imageSrc: "/images/temp/brands/casio.png",
-      imageAlt: "Часы Casio",
-      gradientVariant: 2,
-    },
-    {
-      slug: "seiko",
-      eyebrow: "Япония · Основан в 1881",
-      description:
-        "Мануфактурные автоматические калибры, дайверские инструменты Prospex и классика Presage.",
-      imageSrc: "/images/temp/brands/seiko.png",
-      imageAlt: "Часы Seiko",
-      gradientVariant: 3,
-    },
-    {
-      slug: "orient",
-      eyebrow: "Япония · Основан в 1950",
-      description:
-        "Классическое японское часовое искусство с собственными автоматическими механизмами.",
-      imageSrc: "/images/temp/brands/orient.png",
-      imageAlt: "Часы Orient",
-      gradientVariant: 4,
-    },
-  ] satisfies (Pick<
-    BrandCardProps,
-    "eyebrow" | "description" | "imageSrc" | "imageAlt" | "gradientVariant"
-  > & { slug: string })[],
   accessories: {
     title: "Аксессуары",
     eyebrow: "Ремешки и дорожные футляры",
@@ -76,12 +39,7 @@ export default async function BrandsPage() {
     getBrandsWithCounts(),
     getAvailableCategoryCount("accessories"),
   ]);
-  const orderedBrands = [...brands].sort((a, b) => {
-    const order = content.brands.map((item) => item.slug);
-    const rank = (slug: string) =>
-      order.includes(slug) ? order.indexOf(slug) : order.length;
-    return rank(a.slug) - rank(b.slug);
-  });
+  const orderedBrands = orderBrands(brands);
   const accessories = content.accessories;
   return (
     <main className="pt-16 sm:pt-20">
@@ -97,7 +55,7 @@ export default async function BrandsPage() {
       <div className="mx-auto max-w-page space-y-6 px-5 py-20 sm:space-y-8 sm:px-10">
         <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2">
           {orderedBrands.map((brand, index) => {
-            const presentation = content.brands.find(
+            const presentation = brandPresentation.find(
               (item) => item.slug === brand.slug,
             );
             const variants = [1, 2, 3, 4] as const;
