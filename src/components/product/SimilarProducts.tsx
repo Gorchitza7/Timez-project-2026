@@ -1,4 +1,5 @@
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import type { Product } from "@/lib/validation/product";
 
 export function SimilarProducts({
@@ -28,6 +29,12 @@ export function SimilarProducts({
               name={product.name}
               price={product.price}
               availability={product.availability}
+              action={
+                <AddToCartButton
+                  productId={product.id}
+                  availability={product.availability}
+                />
+              }
               imageSrc={product.photos[0]?.path}
               imageSizes="(min-width: 1480px) 320px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
               characteristics={product.characteristics}

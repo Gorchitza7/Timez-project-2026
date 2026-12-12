@@ -19,6 +19,8 @@ export interface DialogProps {
   children: ReactNode;
   footer?: ReactNode;
   initialFocusRef?: RefObject<HTMLElement | null>;
+  returnFocusRef?: RefObject<HTMLElement | null>;
+  fallbackFocusRef?: RefObject<HTMLElement | null>;
   closeLabel?: string;
   variant: "modal" | "drawer";
 }
@@ -31,6 +33,8 @@ export function Dialog({
   children,
   footer,
   initialFocusRef,
+  returnFocusRef,
+  fallbackFocusRef,
   closeLabel = "Закрыть окно",
   variant,
 }: DialogProps) {
@@ -45,6 +49,8 @@ export function Dialog({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    const returnFocus = returnFocusRef?.current ?? previousFocus;
+    const fallbackFocus = fallbackFocusRef?.current;
     dialog.showModal();
     if (openDialogs === 0) {
       originalOverflow = document.body.style.overflow;
@@ -60,9 +66,16 @@ export function Dialog({
       dialog.close();
       openDialogs -= 1;
       if (openDialogs === 0) document.body.style.overflow = originalOverflow;
-      if (previousFocus?.isConnected) previousFocus.focus();
+      const available = (element: HTMLElement | null | undefined) =>
+        element?.isConnected &&
+        !element.matches(":disabled") &&
+        !element.closest("[inert], [hidden]") &&
+        getComputedStyle(element).visibility !== "hidden" &&
+        element.getClientRects().length > 0;
+      const target = available(returnFocus) ? returnFocus : fallbackFocus;
+      if (available(target)) target?.focus();
     };
-  }, [open, initialFocusRef]);
+  }, [open, initialFocusRef, returnFocusRef, fallbackFocusRef]);
   const drawer = variant === "drawer";
   return (
     <dialog
@@ -146,7 +159,7 @@ export function Dialog({
             type="button"
             aria-label={closeLabel}
             onClick={onClose}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-noir/60 hover:text-noir"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-noir/60 transition-colors duration-300 enabled:not-aria-disabled:hover:bg-surface enabled:not-aria-disabled:hover:text-noir"
           >
             <span
               aria-hidden="true"

@@ -56,7 +56,11 @@ export function Button(props: ButtonProps) {
     ...nativeProps
   } = props;
   const disabled = isDisabled || loading;
-  const classes = `group relative inline-flex items-center gap-3 rounded-sharp border font-medium uppercase transition-colors duration-300 touch-target ${sizes[size]} ${disabled ? "cursor-not-allowed border-transparent bg-noir/10 text-noir/40" : variants[variant]} ${className}`;
+  const inactive =
+    disabled ||
+    nativeProps["aria-disabled"] === true ||
+    nativeProps["aria-disabled"] === "true";
+  const classes = `group relative inline-flex items-center gap-3 rounded-sharp border font-medium uppercase transition-colors duration-300 touch-target ${sizes[size]} ${inactive ? "border-transparent bg-noir/10 text-noir/40" : variants[variant]} ${className}`;
   const content = (
     <>
       <span>{loading ? (loadingLabel ?? "Отправляем…") : children}</span>
@@ -64,7 +68,7 @@ export function Button(props: ButtonProps) {
         <span
           aria-hidden="true"
           className={
-            disabled
+            inactive
               ? undefined
               : "transition-transform duration-300 group-hover:translate-x-1.5 group-focus-visible:translate-x-1.5"
           }

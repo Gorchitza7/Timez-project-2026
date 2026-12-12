@@ -1,5 +1,11 @@
 export const POPULAR_MODELS_LIMIT = 6;
 
+export const CART_MIN_QUANTITY = 1;
+export const CART_MAX_QUANTITY = 10;
+export const CART_MAX_ITEMS = 50;
+export const CART_STORAGE_KEY = "timez-cart";
+export const CART_CHECK_DELAY_MS = 300;
+
 export const Availability = {
   IN_STOCK: "IN_STOCK",
   ON_ORDER: "ON_ORDER",

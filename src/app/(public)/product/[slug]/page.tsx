@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Gallery } from "@/components/product/Gallery";
 import { Characteristics } from "@/components/product/Characteristics";
+import { ProductPurchase } from "@/components/cart/ProductPurchase";
 import { SimilarProducts } from "@/components/product/SimilarProducts";
 import { Badge, type BadgeProps } from "@/components/ui/Badge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -89,6 +90,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <p className="text-price font-medium text-noir">
             {formatPrice(product.price)}
           </p>
+          <ProductPurchase
+            key={product.id}
+            productId={product.id}
+            availability={product.availability}
+          />
           {product.availability === Availability.ON_ORDER ? (
             <p className="text-xs text-noir/70">
               Срок поставки уточнит менеджер

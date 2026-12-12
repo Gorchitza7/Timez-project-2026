@@ -2,6 +2,12 @@ import "server-only";
 import productsData from "../../../prisma/data/products.json";
 import brandsData from "../../../prisma/data/brands.json";
 import categoriesData from "../../../prisma/data/categories.json";
+import type {
+  CartItem,
+  CartProduct,
+  CartCheckData,
+  CheckedCartItem,
+} from "@/lib/validation/cart";
 import {
   catalogDataSchema,
   listProductsOptionsSchema,
@@ -98,4 +104,44 @@ export async function listCategories(): Promise<Category[]> {
     brands: brandsData,
     categories: categoriesData,
   }).categories;
+}
+
+/** The temporary catalogue source is replaced by a DB query in step 17. */
+export async function getProductsForCart(
+  ids: readonly string[],
+): Promise<CartProduct[]> {
+  const requested = new Set(ids);
+  return (await listProducts())
+    .filter((product) => requested.has(product.id))
+    .map((product) => ({
+      id: product.id,
+      slug: product.slug,
+      name:
+        product.brand.slug === "timez"
+          ? product.name
+          : `${product.brand.name} ${product.name}`,
+      imageSrc: product.photos[0]?.path ?? null,
+      price: product.price,
+      availability: product.availability,
+    }));
+}
+
+export function buildCartCheckResult(
+  items: readonly CartItem[],
+  products: readonly CartProduct[],
+): CartCheckData {
+  const byId = new Map(products.map((product) => [product.id, product]));
+  let totalCents = 0;
+  const checked = items.map((item): CheckedCartItem => {
+    const product = byId.get(item.productId);
+    if (!product)
+      return { ...item, status: "removed", product: null, lineTotal: null };
+    if (product.availability === "OUT_OF_STOCK") {
+      return { ...item, status: "out_of_stock", product, lineTotal: null };
+    }
+    const lineCents = Math.round(product.price * 100) * item.quantity;
+    totalCents += lineCents;
+    return { ...item, status: "ok", product, lineTotal: lineCents / 100 };
+  });
+  return { items: checked, total: totalCents / 100 };
 }

@@ -1,0 +1,82 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { CART_CHECK_DELAY_MS } from "@/lib/constants";
+import {
+  cartCheckResponseSchema,
+  type CartCheckData,
+} from "@/lib/validation/cart";
+import { useCart } from "./CartProvider";
+
+type CheckResult =
+  | { key: string; status: "success"; data: CartCheckData }
+  | { key: string; status: "error" };
+
+export function useCartCheck() {
+  const { items, revision, ready, open, opening, isCurrentRevision } =
+    useCart();
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<CheckResult | null>(null);
+  const previous = useRef({ opening: -1, retry: -1 });
+  const latestRequest = useRef(0);
+  const key = `${opening}:${revision}:${retry}`;
+
+  useEffect(() => {
+    if (!open || !ready || items.length === 0) return;
+    const immediate =
+      previous.current.opening !== opening || previous.current.retry !== retry;
+    previous.current = { opening, retry };
+    const requestId = ++latestRequest.current;
+    const controller = new AbortController();
+    let active = true;
+    const isCurrent = () =>
+      active &&
+      latestRequest.current === requestId &&
+      isCurrentRevision(revision);
+    async function check() {
+      try {
+        const response = await fetch("/api/cart/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(items),
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Cart check failed");
+        const body: unknown = await response.json();
+        const { data } = cartCheckResponseSchema.parse(body);
+        if (
+          data.items.length !== items.length ||
+          data.items.some(
+            (item, index) =>
+              item.productId !== items[index].productId ||
+              item.quantity !== items[index].quantity ||
+              (item.product !== null && item.product.id !== item.productId),
+          )
+        ) {
+          throw new Error("Cart response does not match request");
+        }
+        if (isCurrent()) setResult({ key, status: "success", data });
+      } catch {
+        if (isCurrent()) setResult({ key, status: "error" });
+      }
+    }
+    const timer = immediate
+      ? undefined
+      : window.setTimeout(() => void check(), CART_CHECK_DELAY_MS);
+    if (immediate) void check();
+    return () => {
+      active = false;
+      controller.abort();
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [items, revision, ready, open, opening, retry, key, isCurrentRevision]);
+
+  const current = open && result?.key === key ? result : null;
+  return {
+    data: current?.status === "success" ? current.data : null,
+    error: current?.status === "error",
+    loading: items.length > 0 && current === null,
+    retry: () => setRetry((value) => value + 1),
+  };
+}

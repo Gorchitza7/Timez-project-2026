@@ -1,6 +1,7 @@
 import type { Product } from "@/lib/validation/product";
 import { Button } from "@/components/ui/Button";
 import { ProductCard } from "./ProductCard";
+import { AddToCartButton } from "@/components/cart/AddToCartButton";
 
 export function ProductGrid({ products }: { products: readonly Product[] }) {
   if (products.length === 0)
@@ -22,6 +23,12 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
           name={product.name}
           price={product.price}
           availability={product.availability}
+          action={
+            <AddToCartButton
+              productId={product.id}
+              availability={product.availability}
+            />
+          }
           imageSrc={product.photos[0]?.path}
           // Первый ряд содержит до трёх карточек (1 / sm:2 / lg:3).
           imageLoading={index < 3 ? "eager" : "lazy"}

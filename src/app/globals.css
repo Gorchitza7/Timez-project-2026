@@ -313,6 +313,18 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
+  :where(button, [role="button"]):not(:disabled):not([disabled]):not(
+      [aria-disabled="true"]
+    ) {
+    cursor: pointer;
+  }
+  :where(button, [role="button"]):is(
+    :disabled,
+    [disabled],
+    [aria-disabled="true"]
+  ) {
+    cursor: not-allowed;
+  }
   ::selection {
     background-color: var(--color-gold);
     color: var(--color-noir);
