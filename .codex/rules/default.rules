@@ -174,3 +174,34 @@ prefix_rule(
     justification = "Принудительная публикация или удаление удалённых веток запрещены; обычный push требует подтверждения.",
     match = ["git push origin --force"],
 )
+
+# Owner-only test baseline. Integrity checks remain runnable by agents.
+prefix_rule(
+    pattern = ["npm", ["run", "run-script"], "tests:lock"],
+    decision = "forbidden",
+    justification = "Пересчёт tests/.lock выполняет только владелец вне агента; агент запускает tests:verify.",
+    match = ["npm run tests:lock", "npm run-script tests:lock"],
+    not_match = ["npm run tests:verify", "npm run test:unit"],
+)
+
+prefix_rule(
+    pattern = ["npm", ["run", "run-script"], ["--", "--silent", "-s", "--if-present"], "tests:lock"],
+    decision = "forbidden",
+    justification = "Пересчёт tests/.lock выполняет только владелец; флаги не отменяют запрет.",
+    match = ["npm run -- tests:lock", "npm run --silent tests:lock", "npm run-script --if-present tests:lock"],
+)
+
+prefix_rule(
+    pattern = [["node", "/usr/local/bin/node", "/opt/homebrew/bin/node", "/usr/bin/node"], ["scripts/lock-tests.mjs", "./scripts/lock-tests.mjs", "/Users/applestock/Desktop/Timez-project/scripts/lock-tests.mjs"]],
+    decision = "forbidden",
+    justification = "Скрипт пересчёта lock разрешён только владельцу вне агента; используйте node scripts/verify-tests.mjs.",
+    match = ["node scripts/lock-tests.mjs", "node ./scripts/lock-tests.mjs", "node /Users/applestock/Desktop/Timez-project/scripts/lock-tests.mjs"],
+    not_match = ["node scripts/verify-tests.mjs"],
+)
+
+prefix_rule(
+    pattern = [["node", "/usr/local/bin/node", "/opt/homebrew/bin/node", "/usr/bin/node"], "--", ["scripts/lock-tests.mjs", "./scripts/lock-tests.mjs", "/Users/applestock/Desktop/Timez-project/scripts/lock-tests.mjs"]],
+    decision = "forbidden",
+    justification = "Пересчёт lock выполняет только владелец вне агента.",
+    match = ["node -- scripts/lock-tests.mjs"],
+)

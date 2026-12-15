@@ -1,0 +1,15 @@
+# Activate in a NEW trusted local Codex session; see docs/TESTING.md.
+# Owner-controlled: agents must not relax or remove these restrictions.
+default_permissions = "timez-tests"
+
+[permissions.timez-tests]
+extends = ":workspace"
+
+[permissions.timez-tests.filesystem.":workspace_roots"]
+"tests" = "read"
+"e2e" = "read"
+"scripts/verify-tests.mjs" = "read"
+"scripts/lock-tests.mjs" = "read"
+"vitest.config.ts" = "read"
+# Preserve the inherited protection, including this config and command rules.
+".codex" = "read"

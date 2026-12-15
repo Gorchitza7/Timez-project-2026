@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { addCartItem, parseStoredCart } from "../src/lib/cart";
-import { cartItemsSchema } from "../src/lib/validation/cart";
+import { test } from "vitest";
+import { addCartItem, parseStoredCart } from "@/lib/cart";
+import { cartItemsSchema } from "@/lib/validation/cart";
 
 test("storage discards corruption and invalid quantities, merges IDs and removes product fields", () => {
   for (const value of [null, "{broken", "null", "{}", "42"]) {
