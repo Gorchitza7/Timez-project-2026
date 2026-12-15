@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "files": {
+    "package.json#test-scripts": "7ee2812b4c1eb9467ce271d326f28ece2bd1e24ea706d21066221db751aaf845",
+    "scripts/lock-tests.mjs": "1107c8f4add9e7abc69c67a53f4e4735247d05689f7ca6ad7165bf0f3b312ea1",
+    "scripts/verify-tests.mjs": "c9aa08f4b721ba011bccb587582200a843b45d102c2f8545b3bfaa3e123a22d1",
+    "tests/component/AddToCartButton.test.tsx": "b7a8000699269ab92ca298c5ab418c759db8828068dd5054e3f33e7d190a146b",
+    "tests/component/CartDrawer.test.tsx": "cb7763c004c89415bbb0a302deb690bd0a05c66dd34c2bbc22e45b19c016614f",
+    "tests/component/ProductCard.test.tsx": "3345944a486c7cae78d42f65d241d75c9edb5535966bb04689e57e711495c878",
+    "tests/component/QuantityPicker.test.tsx": "918f52a9790ee58437035d0f2a36bea5d1dfd8a6ee9ecf783c29853a292b8a5f",
+    "tests/integration/cart-calculation.test.ts": "5d158e4d7597a539dc891db6e20b4f66ec7edb17dca8347db7727db232f8f5a6",
+    "tests/integration/cart-check-route.test.ts": "ba3cb032967dc8a87ca86f89c096b01fe861078ed5ba810e62e01c4b7ba86572",
+    "tests/integration/catalog.test.ts": "a131c710240bab0139b53daa30b463ad3325ac016f27f769b422b5e45729832b",
+    "tests/integration/similar-products.test.ts": "cdc5a449e8764f7a1c0e44737af7dffba9d9b645688118c78e87ee4b36b59aab",
+    "tests/setup/common.ts": "1a63b2baac3bbf2fdcc452eb906e65d9d9021ac3c40e7e19628849305e270293",
+    "tests/setup/component.ts": "67d6a42cb9fb33a2cd2845e0de50aa17b00250be03e76dfd54cfd9a0aafb06ab",
+    "tests/support/fixtures.ts": "77afadc6c48262fd06930bd060b11bdb268770badf4edca872a3b2bd8aca7b9e",
+    "tests/support/server-only.ts": "c5fa9758b845377085b8869a64cf3a6895f06a078f5f50e089ac743bb9421f71",
+    "tests/unit/cart.test.ts": "c95c41ce21c96dd5b21c1c0ba944ec985c0d2a11dfb1f564d70a65c31e9d95da",
+    "tests/unit/catalog.test.ts": "dff6cf9a85c1322c88057ba757c60717a5484d9167939992763958cb83a3acf3",
+    "tests/unit/format.test.ts": "dc8a69ae10cd850dd3d0e1a0a0eab133d58f984bd40b9d0826ccad25dc946e35",
+    "tests/unit/validation/cart.test.ts": "ba4115e8032733aded8e7f05bd540b8fe05e327b83674b3d290547c6d0f07ae0",
+    "tests/unit/validation/product.test.ts": "feb90747d8abf6e617757a6077b325959bc18b0838f29a19ef65779e1427db4d",
+    "tests/unit/validation/shop-info.test.ts": "e9882efa6e273d1c9217dfbade8d7ab8b23da5aa2e6ecb87f4bd0df212929ee2",
+    "tests/unit/verify-tests.test.ts": "7f94e5b86a0976459a9ceac9f66116ef1b14bff6c6e57d60573964164ae28256",
+    "vitest.config.ts": "b14bf0066763fbb003ca44c10811183a483dbc3c7e758a850f161dcc25d4c75d"
+  }
+}
