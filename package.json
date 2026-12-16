@@ -27,7 +27,8 @@
     "test:integration": "node scripts/verify-tests.mjs && vitest run --project integration",
     "test:component": "node scripts/verify-tests.mjs && vitest run --project component",
     "tests:verify": "node scripts/verify-tests.mjs",
-    "tests:lock": "node scripts/lock-tests.mjs"
+    "tests:lock": "node scripts/lock-tests.mjs",
+    "test:e2e": "node scripts/verify-tests.mjs && playwright test"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -49,6 +50,7 @@
     }
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

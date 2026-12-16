@@ -11,5 +11,6 @@ extends = ":workspace"
 "scripts/verify-tests.mjs" = "read"
 "scripts/lock-tests.mjs" = "read"
 "vitest.config.ts" = "read"
+"playwright.config.ts" = "read"
 # Preserve the inherited protection, including this config and command rules.
 ".codex" = "read"

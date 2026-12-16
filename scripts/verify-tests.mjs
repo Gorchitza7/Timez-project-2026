@@ -12,6 +12,7 @@ const mechanismFiles = [
   "scripts/lock-tests.mjs",
   "vitest.config.ts",
 ];
+const playwrightConfig = "playwright.config.ts";
 const requiredCommands = [
   "test",
   "test:unit",
@@ -68,6 +69,16 @@ export async function collectTestHashes(root = projectRoot) {
     if (typeof scripts?.[name] !== "string")
       throw new Error(`Отсутствует тестовая команда package.json: ${name}`);
   }
+  // Legacy projects/fixtures without E2E remain valid. Once configured, both
+  // the config and test:e2e are inventoried; the manifest detects removal too.
+  const configStat = await statOrMissing(join(root, playwrightConfig));
+  if (Object.hasOwn(scripts, "test:e2e") && !configStat)
+    throw new Error(`Удалён обязательный файл: ${playwrightConfig}`);
+  if (configStat) {
+    if (!configStat.isFile() || configStat.isSymbolicLink())
+      throw new Error(`${playwrightConfig} должен быть обычным файлом`);
+    await visit(playwrightConfig);
+  }
   const commands = Object.fromEntries(
     Object.entries(scripts)
       .filter(([name]) => /^(?:pre|post)?(?:test(?::.*)?|tests:.*)$/.test(name))
@@ -95,6 +106,7 @@ function parseLock(raw) {
     const validPath =
       path === commandKey ||
       mechanismFiles.includes(path) ||
+      path === playwrightConfig ||
       /^(tests|e2e)\/.+/.test(path);
     if (
       !validPath ||
