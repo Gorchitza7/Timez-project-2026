@@ -95,10 +95,10 @@ export async function expectTotal(page: Page, cents: number) {
   await expect(
     dialog.getByRole("status").filter({ hasText: "Обновляем цены" }),
   ).toHaveCount(0);
-  // The total has no separate accessible name; assert its visible label and value together.
-  await expect(dialog).toContainText(
-    new RegExp(`Итого\\s*${moneyPattern(cents).source}\\s*$`),
-  );
+  // Check the total itself, independently of the controls following it.
+  await expect(
+    dialog.getByLabel("Итого в корзине", { exact: true }),
+  ).toHaveText(new RegExp(`^Итого\\s*${moneyPattern(cents).source}\\s*$`));
 }
 
 export async function expectCartItem(

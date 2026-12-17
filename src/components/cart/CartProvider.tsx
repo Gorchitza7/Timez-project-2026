@@ -35,6 +35,8 @@ interface CartContextValue extends CartState {
   changeQuantity: (productId: string, delta: number) => void;
   removeItem: (productId: string) => void;
   isCurrentRevision: (revision: number) => boolean;
+  getSnapshot: () => CartState;
+  subtractSubmitted: (items: readonly CartItem[]) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -43,6 +45,7 @@ const initialState: CartState = { items: [], revision: 0, ready: false };
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(initialState);
   const current = useRef(initialState);
+  const storageWritable = useRef(true);
   const [open, setOpen] = useState(false);
   const [opening, setOpening] = useState(0);
   const [message, setMessage] = useState<CartContextValue["message"]>(null);
@@ -71,6 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           localStorage.setItem(CART_STORAGE_KEY, serialized);
         }
       } catch {
+        storageWritable.current = false;
         // A browser may deny storage. The cart remains usable in this tab.
       }
     }
@@ -155,6 +159,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  // Read storage at the action boundary too: a storage event may still be queued.
+  const getSnapshot = useCallback(() => {
+    if (current.current.ready && storageWritable.current) {
+      try {
+        commit(parseStoredCart(localStorage.getItem(CART_STORAGE_KEY)), false);
+      } catch {
+        // Storage is unavailable; keep the in-memory cart.
+      }
+    }
+    return current.current;
+  }, [commit]);
+
+  function subtractSubmitted(submitted: readonly CartItem[]) {
+    const quantities = new Map(
+      submitted.map((item) => [item.productId, item.quantity]),
+    );
+    const remaining = getSnapshot().items.flatMap((item) => {
+      const quantity = item.quantity - (quantities.get(item.productId) ?? 0);
+      return quantity > 0 ? [{ ...item, quantity }] : [];
+    });
+    commit(remaining, true);
+    setMessage(null);
+  }
+
   return (
     <CartContext.Provider
       value={{
@@ -173,6 +201,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         changeQuantity,
         removeItem,
         isCurrentRevision,
+        getSnapshot,
+        subtractSubmitted,
       }}
     >
       {children}
