@@ -5,6 +5,7 @@ import { formatPrice } from "@/lib/format";
 import { CatalogLinks, MobileMenu, type MenuLinksProps } from "./MobileMenu";
 
 export interface WatchesDropdownProps extends MenuLinksProps {
+  pathname: string;
   id: string;
   open: boolean;
   popularProducts: readonly Product[];
@@ -12,6 +13,7 @@ export interface WatchesDropdownProps extends MenuLinksProps {
 }
 
 export function WatchesDropdown({
+  pathname,
   id,
   open,
   popularProducts,
@@ -34,17 +36,31 @@ export function WatchesDropdown({
     >
       <div className="mx-auto max-w-page px-5 py-4 sm:px-10">
         <div className="mb-4 flex gap-6 border-b border-white/12 pb-4 text-xs tracking-menu uppercase lg:hidden">
-          <Link href="/brands" className="hover:text-gold">
+          <Link
+            href="/brands"
+            aria-current={pathname === "/brands" ? "page" : undefined}
+            data-active={pathname === "/brands"}
+            className="header-link inline-flex min-h-11 items-center"
+          >
             Бренды
           </Link>
-          <Link href="/about" className="hover:text-gold">
+          <Link
+            href="/about"
+            aria-current={pathname === "/about" ? "page" : undefined}
+            data-active={pathname === "/about"}
+            className="header-link inline-flex min-h-11 items-center"
+          >
             О нас
           </Link>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-6 border-b border-white/12 pb-4">
           <Link
             href="/catalog"
-            className="group shrink-0 text-base text-gold md:text-lg"
+            aria-current={pathname === "/catalog" ? "page" : undefined}
+            data-active={
+              pathname === "/catalog" || pathname.startsWith("/product/")
+            }
+            className="header-link group inline-flex min-h-11 shrink-0 items-center text-base text-gold md:text-lg"
           >
             Все часы{" "}
             <span

@@ -17,6 +17,7 @@ export interface ProductCardProps {
   action?: ReactNode;
   imageSizes?: string;
   imageLoading?: "eager" | "lazy";
+  headingLevel?: "h2" | "h3";
   characteristics?: readonly { name: string; value: string }[];
 }
 const availabilityVariants: Record<Availability, BadgeProps["variant"]> = {
@@ -35,14 +36,11 @@ export function ProductCard({
   characteristics = [],
   imageSizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
   imageLoading = "lazy",
+  headingLevel: Heading = "h3",
 }: ProductCardProps) {
   return (
     <article className="group @container flex h-full min-w-0 flex-col border border-noir/10 bg-white transition-colors duration-300 hover:border-gold focus-within:border-gold">
-      <Link
-        href={href}
-        className="block shrink-0 bg-surface p-7"
-        aria-label={`${brand} ${name}`}
-      >
+      <div className="relative shrink-0 bg-surface p-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <span className="text-micro font-semibold uppercase tracking-label text-emerald">
             {brand}
@@ -51,25 +49,31 @@ export function ProductCard({
             {availabilityLabels[availability]}
           </Badge>
         </div>
-        <div
-          className={`relative aspect-square overflow-hidden ${availability === "OUT_OF_STOCK" ? "opacity-70" : ""}`}
+        <Link
+          href={href}
+          aria-label={`${brand} ${name}`}
+          className="block after:absolute after:inset-0"
         >
-          <Image
-            src={imageSrc || "/placeholder-product.svg"}
-            alt={`${brand} ${name}`}
-            fill
-            sizes={imageSizes}
-            loading={imageLoading}
-            className="object-contain transition-transform duration-500 ease-boutique group-hover:scale-105 group-focus-within:scale-105"
-          />
-        </div>
-      </Link>
+          <div
+            className={`relative aspect-square overflow-hidden ${availability === "OUT_OF_STOCK" ? "opacity-70" : ""}`}
+          >
+            <Image
+              src={imageSrc || "/placeholder-product.svg"}
+              alt={`${brand} ${name}`}
+              fill
+              sizes={imageSizes}
+              loading={imageLoading}
+              className="object-contain transition-transform duration-500 ease-boutique group-hover:scale-105 group-focus-within:scale-105"
+            />
+          </div>
+        </Link>
+      </div>
       <div className="flex flex-1 flex-col gap-4 border-t border-noir/10 bg-white p-6">
-        <h3 className="font-serif lining-nums text-lg font-normal wrap-normal @3xs:text-card-title">
+        <Heading className="font-serif lining-nums text-lg font-normal wrap-normal @3xs:text-card-title">
           <Link href={href} className="hover:text-emerald">
             {name.replaceAll("-", "\u2011")}
           </Link>
-        </h3>
+        </Heading>
         {characteristics.length > 0 ? (
           <p className="text-xs text-noir/70">
             {characteristics

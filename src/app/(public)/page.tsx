@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CatalogCallout } from "@/components/home/CatalogCallout";
 import { PopularProducts } from "@/components/home/PopularProducts";
 import { POPULAR_MODELS_LIMIT } from "@/lib/constants";
@@ -6,6 +7,8 @@ import { Banner } from "@/components/home/Banner";
 import { Hero } from "@/components/home/Hero";
 import { QuoteBlock } from "@/components/home/QuoteBlock";
 import { ShowcaseSplit } from "@/components/home/ShowcaseSplit";
+
+export const metadata: Metadata = { title: "TIMEZ — часовой бутик" };
 
 // Временные исходники Pixso: заменить вместе с alt перед публикацией (PLAN, п. 25).
 // Компоненты отдают PNG без повторного сжатия, сохраняя качество исходников.

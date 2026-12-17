@@ -17,6 +17,7 @@ interface ShowcaseSplitProps {
 export function ShowcaseSplit({ items }: ShowcaseSplitProps) {
   return (
     <section className="bg-white py-12 sm:py-20" aria-label="Подборки часов">
+      <h2 className="sr-only">Подборки часов</h2>
       <div className="mx-auto grid max-w-page gap-6 px-5 sm:gap-8 sm:px-10 lg:grid-cols-2">
         {items.map((item, index) => (
           <Link

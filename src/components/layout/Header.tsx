@@ -206,19 +206,19 @@ export function Header({
               />
             </svg>
           </button>
-          <Link
-            href="/"
-            aria-label="TIMEZ — главная"
-            className="flex min-h-11 flex-col items-center justify-center justify-self-center hover:text-gold-light"
-            onClick={() => setOpen(false)}
-          >
-            <span className="font-display text-2xl font-medium tracking-logo">
+          <div className="flex min-h-11 flex-col items-center justify-center justify-self-center">
+            <Link
+              href="/"
+              aria-label="TIMEZ — главная"
+              className="relative touch-target font-display text-2xl font-medium tracking-logo hover:text-gold-light"
+              onClick={() => setOpen(false)}
+            >
               TIMEZ
-            </span>
+            </Link>
             <span className="text-logo-caption tracking-action whitespace-nowrap text-gold-light uppercase">
               Часовой бутик
             </span>
-          </Link>
+          </div>
           <div
             className="flex min-h-11 min-w-11 items-center justify-end justify-self-end"
             onClick={() => setOpen(false)}
@@ -234,6 +234,7 @@ export function Header({
         onClick={closeWithFocus}
       />
       <WatchesDropdown
+        pathname={pathname}
         id={menuId}
         open={open}
         popularProducts={popularProducts}

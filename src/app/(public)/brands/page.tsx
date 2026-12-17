@@ -61,6 +61,7 @@ export default async function BrandsPage() {
             const variants = [1, 2, 3, 4] as const;
             return (
               <BrandCard
+                imageLoading={index < 2 ? "eager" : "lazy"}
                 key={brand.slug}
                 {...presentation}
                 href={`/catalog?brand=${encodeURIComponent(brand.slug)}`}

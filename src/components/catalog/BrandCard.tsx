@@ -13,6 +13,7 @@ export interface BrandCardProps {
   imageAlt?: string;
   gradientVariant: 1 | 2 | 3 | 4;
   compact?: boolean;
+  imageLoading?: "eager" | "lazy";
 }
 const backgrounds = {
   1: "bg-brand-one",
@@ -30,6 +31,7 @@ export function BrandCard({
   imageAlt,
   gradientVariant,
   compact = false,
+  imageLoading = "lazy",
 }: BrandCardProps) {
   const Heading = compact ? "h3" : "h2";
   return (
@@ -68,6 +70,7 @@ export function BrandCard({
               src={imageSrc}
               alt={imageAlt ?? name}
               fill
+              loading={imageLoading}
               unoptimized
               sizes={compact ? "224px" : "(min-width: 640px) 256px, 224px"}
               className="object-contain transition-transform duration-700 ease-boutique group-hover:scale-104 group-focus-visible:scale-104"

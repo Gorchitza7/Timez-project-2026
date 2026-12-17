@@ -17,6 +17,7 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
       {products.map((product, index) => (
         <ProductCard
+          headingLevel="h2"
           key={product.id}
           href={`/product/${product.slug}`}
           brand={product.brand.name}
