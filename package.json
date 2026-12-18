@@ -5,9 +5,9 @@
   "type": "module",
   "engines": {
     "node": ">=24.22.3 <25",
-    "npm": ">=11 <12"
+    "npm": ">=11.21.3 <12"
   },
-  "packageManager": "npm@11.6.0",
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -73,5 +73,10 @@
     "typescript": "6.0.3",
     "vite": "8.4.4",
     "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
   }
 }

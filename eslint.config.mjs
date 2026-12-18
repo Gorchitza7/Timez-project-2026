@@ -45,6 +45,7 @@ export default defineConfig([
     },
   },
   globalIgnores([
+    "src/server/generated/prisma/**",
     ".next/**",
     "out/**",
     "build/**",
