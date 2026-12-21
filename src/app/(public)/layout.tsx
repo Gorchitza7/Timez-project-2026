@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartButton } from "@/components/cart/CartButton";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { POPULAR_MODELS_LIMIT } from "@/lib/constants";
 import { getBrandsWithCounts } from "@/server/catalog/brands";
-import { listCategories, listProducts } from "@/server/catalog/products";
+import { listCategories, getMenuProducts } from "@/server/catalog/products";
 import { getShopInfo } from "@/server/shop/shop-info";
 
 export default async function PublicLayout({
@@ -14,8 +14,10 @@ export default async function PublicLayout({
 }: {
   children: ReactNode;
 }) {
+  // Витрина читает актуальную БД при запросе, а не фиксирует данные при сборке.
+  await connection();
   const [products, brands, categories, shopInfo] = await Promise.all([
-    listProducts(),
+    getMenuProducts(),
     getBrandsWithCounts(),
     listCategories(),
     getShopInfo(),
@@ -24,7 +26,7 @@ export default async function PublicLayout({
     <CartProvider>
       <div className="flex min-h-screen flex-col">
         <Header
-          popularProducts={products.slice(0, POPULAR_MODELS_LIMIT)}
+          popularProducts={products}
           brands={brands}
           categories={categories}
           cartSlot={<CartButton />}

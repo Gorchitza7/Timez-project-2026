@@ -1,5 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { catalogCards, priceInCents } from "./support/shop";
+import { catalogCards } from "./support/shop";
+
+import {
+  catalogSnapshot as snapshot,
+  catalogPageSnapshot,
+} from "./support/catalog";
 
 interface FilterOption {
   label: string;
@@ -20,39 +25,14 @@ async function options(nav: Locator) {
   return result;
 }
 
-async function snapshot(page: Page) {
-  const status = page
-    .getByRole("region", { name: "Фильтры и сортировка" })
-    .getByRole("status");
-  await expect(status).toHaveText(/^Показано: \d+$/);
-  const count = Number(
-    ((await status.textContent()) ?? "").replace(/^Показано:\s*/, ""),
-  );
-  await expect(catalogCards(page)).toHaveCount(count);
-  const result: { href: string; cents: number }[] = [];
-  for (const card of await catalogCards(page).all()) {
-    const href = await card
-      .getByRole("heading")
-      .getByRole("link")
-      .getAttribute("href");
-    if (!href) throw new Error("Нет ссылки товара");
-    result.push({
-      href,
-      cents: priceInCents(
-        await card.getByRole("paragraph").filter({ hasText: /₴/ }).innerText(),
-      ),
-    });
-  }
-  return result;
-}
-
 async function choose(page: Page, nav: Locator, option: FilterOption) {
   await nav.getByRole("link", { name: option.label, exact: true }).click();
   await expect(page).toHaveURL(new URL(option.href, page.url()).href);
   await expect(
     nav.getByRole("link", { name: option.label, exact: true }),
   ).toHaveAttribute("aria-current", "true");
-  await expect(catalogCards(page)).toHaveCount(option.count);
+  await expect(catalogCards(page)).toHaveCount(Math.min(12, option.count));
+  expect((await catalogPageSnapshot(page)).total).toBe(option.count);
 }
 
 async function expectZeroPills(page: Page) {
@@ -89,7 +69,7 @@ test("2. Бренд, категория, сочетание и история б
     ) ?? brandOptions.find((item) => item.count > 0);
   if (!brand) throw new Error("Для проверки фильтра нужен непустой бренд");
   await choose(page, brands, brand);
-  const branded = await snapshot(page);
+  const branded = await snapshot(page, brand.name);
   for (const card of await catalogCards(page).all()) {
     await expect(card.getByText(brand.name, { exact: true })).toBeVisible();
   }

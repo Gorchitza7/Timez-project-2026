@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Pagination } from "@/components/catalog/Pagination";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
 import { SortLinks } from "@/components/catalog/SortLinks";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import {
   catalogQuery,
+  catalogPageRedirect,
   parseCatalogParams,
   type CatalogSearchParams,
 } from "@/lib/catalog";
@@ -30,10 +33,12 @@ export async function generateMetadata({
 export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   const params = await searchParams;
   const options = parseCatalogParams(params);
-  const [products, filters] = await Promise.all([
+  const [result, filters] = await Promise.all([
     listProducts(options),
     getCatalogFilters(options),
   ]);
+  const redirectTo = catalogPageRedirect(params, result.page);
+  if (redirectTo) redirect(redirectTo);
   return (
     <main className="bg-white pt-16 sm:pt-20">
       <PageHeader
@@ -56,7 +61,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
           </div>
           <div className="flex w-auto min-w-0 max-w-full shrink-0 items-center justify-start gap-4 p-1 text-xs uppercase tracking-pill text-noir/70 max-xl:flex-wrap max-xl:self-start xl:justify-between">
             <p className="shrink-0 whitespace-nowrap" role="status">
-              Показано: {products.length}
+              Показано: {result.products.length} из {result.total}
             </p>
             <SortLinks
               value={options.sort ?? "default"}
@@ -65,7 +70,12 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
           </div>
         </section>
         <section aria-label="Товары каталога" className="py-12 sm:py-16">
-          <ProductGrid products={products} />
+          <ProductGrid products={result.products} />
+          <Pagination
+            page={result.page}
+            total={result.total}
+            query={catalogQuery(params)}
+          />
         </section>
       </div>
     </main>

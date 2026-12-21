@@ -1,14 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { product, type ProductData } from "../support/fixtures";
+import { product } from "../support/fixtures";
 
-const source = vi.hoisted(() => ({ products: [] as ProductData[] }));
-vi.mock("../../prisma/data/products.json", () => ({
-  default: source.products,
-}));
+import { source, resetCatalogSource, db } from "../support/catalog-db";
+vi.mock("@/server/db", () => ({ getDb: () => db }));
 import { getSimilarProducts, listProducts } from "@/server/catalog/products";
 
 beforeEach(() => {
-  source.products.splice(0);
+  resetCatalogSource([]);
 });
 it("выбирает до четырёх доступных товаров категории без текущего", async () => {
   source.products.push(
@@ -54,7 +52,7 @@ it.each(["default", "price_asc", "price_desc"] as const)(
   "при одинаковой цене стабилизирует %s по ID",
   async (sort) => {
     source.products.push(product("z"), product("a"), product("m"));
-    expect((await listProducts({ sort })).map((p) => p.id)).toEqual([
+    expect((await listProducts({ sort })).products.map((p) => p.id)).toEqual([
       "a",
       "m",
       "z",

@@ -91,6 +91,7 @@ export const listProductsOptionsSchema = z.strictObject({
   brand: z.string().optional(),
   category: z.string().optional(),
   sort: z.enum(["default", "price_asc", "price_desc"]).optional(),
+  page: z.int().positive().optional(),
 });
 
 export type Brand = z.infer<typeof brandSchema>;
@@ -104,3 +105,19 @@ export type Product = Omit<
   category: Category;
 };
 export type BrandWithCount = Brand & { availableProductCount: number };
+
+export interface ProductPage {
+  products: Product[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface MenuProduct {
+  id: string;
+  slug: string;
+  name: string;
+  price: number;
+  brand: { name: string };
+  photos: { path: string }[];
+}

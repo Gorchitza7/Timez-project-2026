@@ -19,6 +19,7 @@ test("1. Главная → каталог → товар → корзина: н
   await expect(page).toHaveURL(new URL(product.href, page.url()).href);
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toBeVisible();
+  await expect(heading).not.toHaveText("Загрузка товара");
   const name = await heading.innerText();
   const details = page.getByRole("region", { name, exact: true });
   await details

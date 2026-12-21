@@ -1,5 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { randomUUID } from "node:crypto";
+import { config as loadEnvironment } from "dotenv";
+
+// Только E2E: окружение наследуется dev server; значения не выводятся.
+loadEnvironment({ quiet: true });
+process.env.TIMEZ_E2E_RUN_ID ??= randomUUID();
+
 const baseURL = "http://127.0.0.1:3100";
 
 export default defineConfig({
@@ -20,6 +27,7 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
+      testIgnore: "catalog-database.spec.ts",
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
@@ -27,9 +35,25 @@ export default defineConfig({
     },
     {
       name: "mobile",
-      testMatch: "buyer-journey.spec.ts",
+      testMatch: ["buyer-journey.spec.ts", "pagination.spec.ts"],
       use: { ...devices["iPhone 13"], browserName: "chromium" },
     },
+    {
+      name: "database-setup",
+      testMatch: "database.setup.ts",
+      dependencies: ["desktop", "mobile"],
+      teardown: "database-cleanup",
+    },
+    {
+      name: "database",
+      testMatch: "catalog-database.spec.ts",
+      dependencies: ["database-setup"],
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+      },
+    },
+    { name: "database-cleanup", testMatch: "database.teardown.ts" },
   ],
   webServer: {
     command: "npm run dev -- --hostname 127.0.0.1 --port 3100",

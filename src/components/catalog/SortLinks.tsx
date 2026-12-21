@@ -23,6 +23,7 @@ export function SortLinks({ value, query }: SortLinksProps) {
         <div className="flex w-max border border-noir/20">
           {options.map((option) => {
             const params = new URLSearchParams(query);
+            params.delete("page");
             params.set("sort", option.value);
             const active = value === option.value;
             return (

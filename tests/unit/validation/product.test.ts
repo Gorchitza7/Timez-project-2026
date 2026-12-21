@@ -59,3 +59,13 @@ it.each([
 ])("отклоняет неверные опции каталога %#", (value) =>
   expect(listProductsOptionsSchema.safeParse(value).success).toBe(false),
 );
+
+it.each([0, -1, 1.5, "2", Infinity, Number.MAX_SAFE_INTEGER + 1])(
+  "отклоняет неверный номер страницы %s",
+  (page) => {
+    expect(listProductsOptionsSchema.safeParse({ page }).success).toBe(false);
+  },
+);
+it("принимает целочисленный номер страницы", () => {
+  expect(listProductsOptionsSchema.parse({ page: 2 })).toEqual({ page: 2 });
+});

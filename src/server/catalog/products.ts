@@ -1,7 +1,5 @@
 import "server-only";
-import productsData from "../../../prisma/data/products.json";
-import brandsData from "../../../prisma/data/brands.json";
-import categoriesData from "../../../prisma/data/categories.json";
+import { CATALOG_PAGE_SIZE, POPULAR_MODELS_LIMIT } from "@/lib/constants";
 import type {
   CartItem,
   CartProduct,
@@ -9,121 +7,209 @@ import type {
   CheckedCartItem,
 } from "@/lib/validation/cart";
 import {
-  catalogDataSchema,
   listProductsOptionsSchema,
+  productDataSchema,
   type Category,
   type ListProductsOptions,
+  type MenuProduct,
   type Product,
+  type ProductPage,
 } from "@/lib/validation/product";
+import { getDb } from "@/server/db";
+import type { Prisma } from "@/server/generated/prisma/client";
+import {
+  brandSelect,
+  categorySelect,
+  categoryOrder,
+  orderReferences,
+} from "./references";
 
-/**
- * В пункте 16 сохраняются сигнатуры, возвращаемые типы и порядок:
- * default — id ASC; price_asc/price_desc — цена, затем id ASC.
- * Prisma Decimal преобразуется в number; удалённые товары исключаются в БД.
- */
+const productSelect = {
+  id: true,
+  slug: true,
+  name: true,
+  price: true,
+  availability: true,
+  description: true,
+  characteristics: true,
+  brand: { select: brandSelect },
+  category: { select: categorySelect },
+  photos: {
+    select: { path: true, position: true },
+    orderBy: { position: "asc" },
+  },
+} satisfies Prisma.ProductSelect;
+
+type ProductRow = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
+
+function toProduct(row: ProductRow): Product {
+  return {
+    ...row,
+    price: row.price.toNumber(),
+    characteristics: productDataSchema.shape.characteristics.parse(
+      row.characteristics,
+    ),
+  };
+}
+
 export async function listProducts(
   options: ListProductsOptions = {},
-): Promise<Product[]> {
+): Promise<ProductPage> {
   const {
     brand,
     category,
     sort = "default",
+    page: requestedPage = 1,
   } = listProductsOptionsSchema.parse(options);
-  const data = catalogDataSchema.parse({
-    products: productsData,
-    brands: brandsData,
-    categories: categoriesData,
-  });
-  return data.products
-    .filter(
-      (product) =>
-        (brand === undefined || product.brandSlug === brand) &&
-        (category === undefined || product.categorySlug === category),
-    )
-    .sort((a, b) => {
-      const priceOrder =
-        sort === "price_asc"
-          ? a.price - b.price
-          : sort === "price_desc"
-            ? b.price - a.price
-            : 0;
-      return priceOrder || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-    })
-    .map(({ brandSlug, categorySlug, ...product }) => {
-      const brand = data.brands.find((item) => item.slug === brandSlug);
-      const category = data.categories.find(
-        (item) => item.slug === categorySlug,
+  const where: Prisma.ProductWhereInput = {
+    deletedAt: null,
+    ...(brand === undefined ? {} : { brand: { slug: brand } }),
+    ...(category === undefined ? {} : { category: { slug: category } }),
+  };
+  const orderBy: Prisma.ProductOrderByWithRelationInput[] =
+    sort === "default"
+      ? [{ id: "asc" }]
+      : [{ price: sort === "price_asc" ? "asc" : "desc" }, { id: "asc" }];
+  // Один снимок для total и страницы, в том числе при параллельном удалении товара.
+  return getDb().$transaction(
+    async (tx) => {
+      const total = await tx.product.count({ where });
+      const page = Math.min(
+        requestedPage,
+        Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE)),
       );
-      if (!brand || !category) throw new Error("Некорректные связи товара");
+      const rows = await tx.product.findMany({
+        where,
+        orderBy,
+        select: productSelect,
+        skip: (page - 1) * CATALOG_PAGE_SIZE,
+        take: CATALOG_PAGE_SIZE,
+      });
       return {
-        ...product,
-        brand,
-        category,
-        photos: product.photos.sort((a, b) => a.position - b.position),
+        products: rows.map(toProduct),
+        total,
+        page,
+        pageSize: CATALOG_PAGE_SIZE,
       };
-    });
+    },
+    { isolationLevel: "RepeatableRead", maxWait: 10_000, timeout: 10_000 },
+  );
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const products = await listProducts();
-  return products.find((product) => product.slug === slug) ?? null;
+  const product = await getDb().product.findUnique({
+    where: { slug, deletedAt: null },
+    select: productSelect,
+  });
+  return product ? toProduct(product) : null;
+}
+
+export async function getPopularProducts(): Promise<Product[]> {
+  const rows = await getDb().product.findMany({
+    where: { deletedAt: null },
+    orderBy: { id: "asc" },
+    take: POPULAR_MODELS_LIMIT,
+    select: productSelect,
+  });
+  return rows.map(toProduct);
+}
+
+export async function getMenuProducts(): Promise<MenuProduct[]> {
+  const rows = await getDb().product.findMany({
+    where: { deletedAt: null },
+    orderBy: { id: "asc" },
+    take: POPULAR_MODELS_LIMIT,
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      price: true,
+      brand: { select: { name: true } },
+      photos: { select: { path: true }, orderBy: { position: "asc" }, take: 1 },
+    },
+  });
+  return rows.map((row) => ({ ...row, price: row.price.toNumber() }));
 }
 
 export async function getAvailableCategoryCount(
-  category: string,
+  category?: string,
 ): Promise<number> {
-  const products = await listProducts({ category });
-  return products.filter(
-    (product) =>
-      product.availability === "IN_STOCK" ||
-      product.availability === "ON_ORDER",
-  ).length;
+  return getDb().product.count({
+    where: {
+      deletedAt: null,
+      availability: { in: ["IN_STOCK", "ON_ORDER"] },
+      ...(category === undefined ? {} : { category: { slug: category } }),
+    },
+  });
 }
 
 export async function getSimilarProducts(slug: string): Promise<Product[]> {
-  const products = await listProducts();
-  const current = products.find((product) => product.slug === slug);
+  const db = getDb();
+  const current = await db.product.findUnique({
+    where: { slug, deletedAt: null },
+    select: { id: true, categoryId: true, brandId: true },
+  });
   if (!current) return [];
-  const available = products.filter(
-    (product) =>
-      product.id !== current.id && product.availability !== "OUT_OF_STOCK",
-  );
-  const sameCategory = available.filter(
-    (product) => product.category.slug === current.category.slug,
-  );
-  return (
-    sameCategory.length > 0
-      ? sameCategory
-      : available.filter((product) => product.brand.slug === current.brand.slug)
-  ).slice(0, 4);
+  const where: Prisma.ProductWhereInput = {
+    deletedAt: null,
+    id: { not: current.id },
+    availability: { in: ["IN_STOCK", "ON_ORDER"] },
+  };
+  const query = {
+    orderBy: { id: "asc" },
+    take: 4,
+    select: productSelect,
+  } satisfies Prisma.ProductFindManyArgs;
+  const categoryProducts = await db.product.findMany({
+    ...query,
+    where: { ...where, categoryId: current.categoryId },
+  });
+  const rows =
+    categoryProducts.length > 0
+      ? categoryProducts
+      : await db.product.findMany({
+          ...query,
+          where: { ...where, brandId: current.brandId },
+        });
+  return rows.map(toProduct);
 }
 
 export async function listCategories(): Promise<Category[]> {
-  return catalogDataSchema.parse({
-    products: productsData,
-    brands: brandsData,
-    categories: categoriesData,
-  }).categories;
+  return orderReferences(
+    await getDb().category.findMany({ select: categorySelect }),
+    categoryOrder,
+  );
 }
 
-/** The temporary catalogue source is replaced by a DB query in step 17. */
+/** Выборка по ID независима от пагинации. Контракт проверки корзины не меняется. */
 export async function getProductsForCart(
   ids: readonly string[],
 ): Promise<CartProduct[]> {
-  const requested = new Set(ids);
-  return (await listProducts())
-    .filter((product) => requested.has(product.id))
-    .map((product) => ({
-      id: product.id,
-      slug: product.slug,
-      name:
-        product.brand.slug === "timez"
-          ? product.name
-          : `${product.brand.name} ${product.name}`,
-      imageSrc: product.photos[0]?.path ?? null,
-      price: product.price,
-      availability: product.availability,
-    }));
+  if (ids.length === 0) return [];
+  const rows = await getDb().product.findMany({
+    where: { id: { in: [...new Set(ids)] }, deletedAt: null },
+    orderBy: { id: "asc" },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      price: true,
+      availability: true,
+      brand: { select: { slug: true, name: true } },
+      photos: { select: { path: true }, orderBy: { position: "asc" }, take: 1 },
+    },
+  });
+  return rows.map((product) => ({
+    id: product.id,
+    slug: product.slug,
+    name:
+      product.brand.slug === "timez"
+        ? product.name
+        : `${product.brand.name} ${product.name}`,
+    imageSrc: product.photos[0]?.path ?? null,
+    price: product.price.toNumber(),
+    availability: product.availability,
+  }));
 }
 
 export function buildCartCheckResult(

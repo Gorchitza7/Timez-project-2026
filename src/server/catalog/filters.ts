@@ -1,21 +1,52 @@
 import "server-only";
-import brandsData from "../../../prisma/data/brands.json";
 import {
-  brandSchema,
+  listProductsOptionsSchema,
   type ListProductsOptions,
 } from "@/lib/validation/product";
-import type { CatalogFilterOption } from "@/lib/catalog";
-import { listCategories, listProducts } from "./products";
+import { getDb } from "@/server/db";
+import { brandOrder, categoryOrder, orderReferences } from "./references";
 
-export async function getCatalogFilters({
-  brand,
-  category,
-}: ListProductsOptions) {
-  const [products, categories] = await Promise.all([
-    listProducts(),
-    listCategories(),
+export async function getCatalogFilters(options: ListProductsOptions) {
+  const { brand, category } = listProductsOptionsSchema.parse(options);
+  const db = getDb();
+  const [brandRows, categoryRows] = await Promise.all([
+    db.brand.findMany({
+      select: {
+        slug: true,
+        name: true,
+        _count: {
+          select: {
+            products: {
+              where: {
+                deletedAt: null,
+                ...(category === undefined
+                  ? {}
+                  : { category: { slug: category } }),
+              },
+            },
+          },
+        },
+      },
+    }),
+    db.category.findMany({
+      select: {
+        slug: true,
+        name: true,
+        _count: {
+          select: {
+            products: {
+              where: {
+                deletedAt: null,
+                ...(brand === undefined ? {} : { brand: { slug: brand } }),
+              },
+            },
+          },
+        },
+      },
+    }),
   ]);
-  const brands = brandSchema.array().parse(brandsData);
+  const brands = orderReferences(brandRows, brandOrder);
+  const categories = orderReferences(categoryRows, categoryOrder);
   const selectedBrand = brands.find((item) => item.slug === brand);
   const selectedCategory = categories.find((item) => item.slug === category);
   const invalid =
@@ -26,31 +57,23 @@ export async function getCatalogFilters({
     : [selectedBrand?.name, selectedCategory?.name]
         .filter(Boolean)
         .join(" — ") || "Все часы и аксессуары";
-  // Каталог включает все статусы наличия; счётчики страницы брендов отдельные.
-  const byCategory = products.filter(
-    (item) => category === undefined || item.category.slug === category,
-  );
-  const byBrand = products.filter(
-    (item) => brand === undefined || item.brand.slug === brand,
-  );
-  const brandOptions: CatalogFilterOption[] = brands
-    .filter((item) => item.slug !== "timez")
-    .map((item) => ({
-      slug: item.slug,
-      name: item.name,
-      count: byCategory.filter((product) => product.brand.slug === item.slug)
-        .length,
-    }));
-  const categoryOptions: CatalogFilterOption[] = categories.map((item) => ({
-    ...item,
-    count: byBrand.filter((product) => product.category.slug === item.slug)
-      .length,
-  }));
+  // Каталог учитывает все статусы, счётчики брендов — только доступные модели.
   return {
     title,
-    brands: brandOptions,
-    categories: categoryOptions,
-    allBrandsCount: byCategory.length,
-    allCategoriesCount: byBrand.length,
+    brands: brands
+      .filter((item) => item.slug !== "timez")
+      .map(({ _count, ...item }) => ({ ...item, count: _count.products })),
+    categories: categories.map(({ _count, ...item }) => ({
+      ...item,
+      count: _count.products,
+    })),
+    allBrandsCount: brands.reduce(
+      (total, item) => total + item._count.products,
+      0,
+    ),
+    allCategoriesCount: categories.reduce(
+      (total, item) => total + item._count.products,
+      0,
+    ),
   };
 }

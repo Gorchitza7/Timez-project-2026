@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Product } from "@/lib/validation/product";
+import type { MenuProduct } from "@/lib/validation/product";
 import { formatPrice } from "@/lib/format";
 import { CatalogLinks, MobileMenu, type MenuLinksProps } from "./MobileMenu";
 
@@ -8,7 +8,7 @@ export interface WatchesDropdownProps extends MenuLinksProps {
   pathname: string;
   id: string;
   open: boolean;
-  popularProducts: readonly Product[];
+  popularProducts: readonly MenuProduct[];
   onClose: () => void;
 }
 

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { CatalogCallout } from "@/components/home/CatalogCallout";
 import { PopularProducts } from "@/components/home/PopularProducts";
-import { POPULAR_MODELS_LIMIT } from "@/lib/constants";
-import { listProducts } from "@/server/catalog/products";
+import {
+  getPopularProducts,
+  getAvailableCategoryCount,
+} from "@/server/catalog/products";
 import { Banner } from "@/components/home/Banner";
 import { Hero } from "@/components/home/Hero";
 import { QuoteBlock } from "@/components/home/QuoteBlock";
@@ -28,10 +30,10 @@ const images = {
 };
 
 export default async function HomePage() {
-  const products = await listProducts();
-  const availableModelCount = products.filter(
-    (product) => product.availability !== "OUT_OF_STOCK",
-  ).length;
+  const [products, availableModelCount] = await Promise.all([
+    getPopularProducts(),
+    getAvailableCategoryCount(),
+  ]);
   return (
     <main>
       <Hero
@@ -73,7 +75,7 @@ export default async function HomePage() {
         title="Искусство быть собой"
         description="Разные часовые традиции и взгляды на дизайн — в одном каталоге TIMEZ."
       />
-      <PopularProducts products={products.slice(0, POPULAR_MODELS_LIMIT)} />
+      <PopularProducts products={products} />
       <CatalogCallout availableModelCount={availableModelCount} />
     </main>
   );

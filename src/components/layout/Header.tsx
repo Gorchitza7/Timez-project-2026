@@ -3,12 +3,12 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Product } from "@/lib/validation/product";
+import type { MenuProduct } from "@/lib/validation/product";
 import type { MenuLinksProps } from "./MobileMenu";
 import { WatchesDropdown } from "./WatchesDropdown";
 
 export interface HeaderProps extends MenuLinksProps {
-  popularProducts: readonly Product[];
+  popularProducts: readonly MenuProduct[];
   cartSlot?: ReactNode;
 }
 

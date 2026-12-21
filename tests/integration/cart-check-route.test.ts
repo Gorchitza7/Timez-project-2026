@@ -1,10 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { product, type ProductData } from "../support/fixtures";
+import { product } from "../support/fixtures";
 
-const source = vi.hoisted(() => ({ products: [] as ProductData[] }));
-vi.mock("../../prisma/data/products.json", () => ({
-  default: source.products,
-}));
+import { source, resetCatalogSource, db } from "../support/catalog-db";
+vi.mock("@/server/db", () => ({ getDb: () => db }));
 import { POST } from "@/app/api/cart/check/route";
 import * as catalog from "@/server/catalog/products";
 
@@ -15,12 +13,10 @@ const request = (body: unknown) =>
     body: JSON.stringify(body),
   });
 beforeEach(() => {
-  source.products.splice(
-    0,
-    source.products.length,
+  resetCatalogSource([
     product("a", { price: 12.34 }),
     product("b", { availability: "ON_ORDER", price: 10 }),
-  );
+  ]);
 });
 
 it("проверяет корректный запрос через серверный каталог и расчёт", async () => {

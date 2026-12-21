@@ -54,3 +54,10 @@ afterEach(() => {
     else Reflect.deleteProperty(HTMLDialogElement.prototype, name);
   }
 });
+
+// Любой немокированный доступ к БД в Vitest запрещён.
+vi.mock("@/server/db", () => ({
+  getDb: () => {
+    throw new Error("Unexpected database access in Vitest");
+  },
+}));
