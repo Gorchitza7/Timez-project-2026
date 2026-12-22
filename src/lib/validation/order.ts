@@ -33,7 +33,7 @@ const phoneSchema = z
         : `+38${value}`,
   );
 
-/** Shared by the browser and the future POST /api/orders handler. */
+/** Общая валидация формы и POST /api/orders. */
 export const orderFormSchema = z
   .strictObject({
     name: z
@@ -98,6 +98,7 @@ export const emptyOrderDraft: OrderDraft = {
 
 // Prices and totals are never sent; the server calculates them from the database.
 export const orderRequestSchema = orderFormSchema.safeExtend({
+  idempotencyKey: z.uuid(),
   items: cartItemsSchema.refine((items) => items.length > 0, "Корзина пуста"),
 });
 
@@ -107,7 +108,7 @@ const unavailableOrderItemSchema = z.strictObject({
   reason: z.enum(["out_of_stock", "removed"]),
 });
 
-/** 2xx: success; 409: unavailable items; 500: server error. */
+/** 201: новая или повторная заявка; 400: ввод; 409: наличие; 500: сбой. */
 export const orderResponseSchema = z.union([
   z.strictObject({
     success: z.literal(true),
@@ -122,7 +123,9 @@ export const orderResponseSchema = z.union([
   }),
   z.strictObject({
     success: z.literal(false),
-    error: z.strictObject({ code: z.literal("SERVER_ERROR") }),
+    error: z.strictObject({
+      code: z.enum(["INVALID_JSON", "VALIDATION_ERROR", "SERVER_ERROR"]),
+    }),
   }),
 ]);
 export type OrderRequest = z.infer<typeof orderRequestSchema>;

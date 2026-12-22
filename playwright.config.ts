@@ -7,6 +7,11 @@ import { config as loadEnvironment } from "dotenv";
 loadEnvironment({ quiet: true });
 process.env.TIMEZ_E2E_RUN_ID ??= randomUUID();
 
+// Всегда отключаем реальные уведомления, включая штатный npm run test:e2e.
+// После dotenv очищаем окружение workers; webServer.env явно закрепляет то же для Next.js.
+const disabledTelegram = { TELEGRAM_BOT_TOKEN: "", TELEGRAM_CHAT_ID: "" };
+Object.assign(process.env, disabledTelegram);
+
 const baseURL = "http://127.0.0.1:3100";
 
 export default defineConfig({
@@ -59,6 +64,7 @@ export default defineConfig({
     command: "npm run dev -- --hostname 127.0.0.1 --port 3100",
     url: baseURL,
     reuseExistingServer: false,
+    env: disabledTelegram,
     timeout: 120_000,
   },
 });

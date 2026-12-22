@@ -93,7 +93,11 @@ describe("заявка: единая схема", () => {
     ).toBe("test@example.com");
   });
   it("контракт запроса сохраняет проверку полей и ограничивает позиции", () => {
-    const request = { ...valid, items: [{ productId: "a", quantity: 2 }] };
+    const request = {
+      ...valid,
+      idempotencyKey: "12345678-1234-4123-8123-123456789abc",
+      items: [{ productId: "a", quantity: 2 }],
+    };
     expect(orderRequestSchema.parse(request).phone).toBe("+380671234567");
     expect(
       orderRequestSchema.safeParse({ ...request, contactMethod: "EMAIL" })

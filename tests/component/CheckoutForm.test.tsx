@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
@@ -6,6 +13,7 @@ import { CartButton } from "@/components/cart/CartButton";
 import { cartItemsSchema } from "@/lib/validation/cart";
 import { consentText, orderErrorMessage } from "@/lib/validation/order";
 import { cartResponse } from "../support/fixtures";
+import { ORDER_KEY_STORAGE_KEY } from "@/lib/constants";
 
 const fetchMock = vi.fn<typeof fetch>();
 const tick = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
@@ -113,7 +121,16 @@ it("сохраняет черновик при возврате и не сохр
   );
   expect(screen.getByRole("checkbox", { name: consentText })).toBeChecked();
   expect(stored()).toEqual([{ productId: "a", quantity: 2 }]);
-  expect(localStorage.length).toBe(1);
+  expect(localStorage.length).toBe(2);
+  expect(
+    JSON.parse(localStorage.getItem(ORDER_KEY_STORAGE_KEY) ?? "null"),
+  ).toEqual({
+    key: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    items: [{ productId: "a", quantity: 2 }],
+  });
+  expect(JSON.stringify(localStorage)).not.toMatch(
+    /Анна|После обеда|\+380671234567|Киев/,
+  );
   expect(sessionStorage.length).toBe(0);
 });
 it("блокирует повторную отправку и показывает номер только из ответа", async () => {
@@ -142,8 +159,74 @@ it("блокирует повторную отправку и показывае
     screen.getByRole("heading", { name: "Заявка №008731 принята" }),
   ).toHaveFocus();
   expect(stored()).toEqual([]);
+  expect(localStorage.getItem(ORDER_KEY_STORAGE_KEY)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Продолжить покупки" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("ключ создаётся при открытии формы, переживает ошибки, возврат и перезагрузку", async () => {
+  await mount();
+  const first = JSON.parse(
+    localStorage.getItem(ORDER_KEY_STORAGE_KEY) ?? "null",
+  ).key;
+  fill();
+  fireEvent.click(submit());
+  await tick();
+  fireEvent.click(submit());
+  await tick();
+  expect(
+    orderCalls().map(
+      ([, init]) => JSON.parse(String(init?.body)).idempotencyKey,
+    ),
+  ).toEqual([first, first]);
+  fireEvent.click(screen.getByRole("button", { name: "← Корзина" }));
+  fireEvent.click(screen.getByRole("button", { name: "Оформить заявку" }));
+  expect(
+    JSON.parse(localStorage.getItem(ORDER_KEY_STORAGE_KEY) ?? "null").key,
+  ).toBe(first);
+  cleanup();
+  await mount();
+  expect(
+    JSON.parse(localStorage.getItem(ORDER_KEY_STORAGE_KEY) ?? "null").key,
+  ).toBe(first);
+});
+it("новое количество и состав сбрасывают ключ, включая изменения из другой вкладки", async () => {
+  await mount();
+  const first = JSON.parse(
+    localStorage.getItem(ORDER_KEY_STORAGE_KEY) ?? "null",
+  ).key;
+  fireEvent.click(screen.getByRole("button", { name: "← Корзина" }));
+  fireEvent.click(screen.getByRole("button", { name: /Увеличить количество/ }));
+  expect(localStorage.getItem(ORDER_KEY_STORAGE_KEY)).toBeNull();
+  await tick(300);
+  fireEvent.click(screen.getByRole("button", { name: "Оформить заявку" }));
+  const second = JSON.parse(
+    localStorage.getItem(ORDER_KEY_STORAGE_KEY) ?? "null",
+  ).key;
+  expect(second).not.toBe(first);
+  await changeCart([{ productId: "b", quantity: 1 }]);
+  fill();
+  fireEvent.click(submit());
+  await tick();
+  const body = JSON.parse(String(orderCalls()[0][1]?.body));
+  expect(body.idempotencyKey).not.toBe(second);
+  expect(body.items).toEqual([{ productId: "b", quantity: 1 }]);
+});
+it("при запрете записи в storage повтор использует ключ из памяти", async () => {
+  await mount();
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("denied");
+  });
+  fill();
+  fireEvent.click(submit());
+  await tick();
+  fireEvent.click(submit());
+  await tick();
+  const keys = orderCalls().map(
+    ([, init]) => JSON.parse(String(init?.body)).idempotencyKey,
+  );
+  expect(keys).toHaveLength(2);
+  expect(keys[1]).toBe(keys[0]);
 });
 it("показывает список недоступных позиций и сохраняет форму и корзину", async () => {
   await mount();

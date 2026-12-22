@@ -20,6 +20,34 @@ const serverEnvSchema = z.object({
 type ServerEnv = z.infer<typeof serverEnvSchema>;
 let serverEnv: ServerEnv | undefined;
 
+const telegramEnvSchema = z.object({
+  TELEGRAM_BOT_TOKEN: z
+    .string()
+    .trim()
+    .regex(/^\d+:[A-Za-z0-9_-]+$/),
+  TELEGRAM_CHAT_ID: z
+    .string()
+    .trim()
+    .regex(/^(?:-?\d+|@[A-Za-z0-9_]+)$/),
+});
+let telegramConfigurationReported = false;
+
+/** Ошибка уведомлений не должна блокировать БД и приём заявок. */
+export function getTelegramEnv(): z.infer<typeof telegramEnvSchema> | null {
+  const result = telegramEnvSchema.safeParse({
+    TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+    TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
+  });
+  if (result.success) return result.data;
+  if (!telegramConfigurationReported) {
+    telegramConfigurationReported = true;
+    const log =
+      process.env.NODE_ENV === "production" ? console.error : console.warn;
+    log("TELEGRAM_CONFIGURATION_MISSING_OR_INVALID");
+  }
+  return null;
+}
+
 /** Проверка отложена до первого обращения к БД; импорт не требует секретов. */
 export function getServerEnv(): ServerEnv {
   if (serverEnv) return serverEnv;

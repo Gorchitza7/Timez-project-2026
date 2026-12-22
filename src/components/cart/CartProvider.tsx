@@ -11,10 +11,12 @@ import {
   type RefObject,
 } from "react";
 import { addCartItem, parseStoredCart } from "@/lib/cart";
+import { parseStoredOrderKey } from "@/lib/order-key";
 import {
   CART_MAX_QUANTITY,
   CART_MIN_QUANTITY,
   CART_STORAGE_KEY,
+  ORDER_KEY_STORAGE_KEY,
 } from "@/lib/constants";
 import type { CartItem } from "@/lib/validation/cart";
 
@@ -36,6 +38,7 @@ interface CartContextValue extends CartState {
   removeItem: (productId: string) => void;
   isCurrentRevision: (revision: number) => boolean;
   getSnapshot: () => CartState;
+  getOrderKey: () => string;
   subtractSubmitted: (items: readonly CartItem[]) => void;
 }
 
@@ -46,6 +49,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(initialState);
   const current = useRef(initialState);
   const storageWritable = useRef(true);
+  const orderKey = useRef<string | null>(null);
+  const keyStorageWritable = useRef(true);
   const [open, setOpen] = useState(false);
   const [opening, setOpening] = useState(0);
   const [message, setMessage] = useState<CartContextValue["message"]>(null);
@@ -58,6 +63,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       !current.current.ready ||
       JSON.stringify(current.current.items) !== JSON.stringify(items)
     ) {
+      if (current.current.ready) {
+        orderKey.current = null;
+        if (persist) {
+          try {
+            localStorage.removeItem(ORDER_KEY_STORAGE_KEY);
+          } catch {
+            // Ключ остаётся только в памяти, если storage недоступен.
+          }
+        }
+      }
       const next = {
         items,
         ready: true,
@@ -171,6 +186,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return current.current;
   }, [commit]);
 
+  function getOrderKey(): string {
+    const snapshot = getSnapshot();
+    try {
+      if (keyStorageWritable.current) {
+        orderKey.current = parseStoredOrderKey(
+          localStorage.getItem(ORDER_KEY_STORAGE_KEY),
+          snapshot.items,
+        );
+      }
+    } catch {
+      // При запрете storage повтор в этой вкладке использует ключ из памяти.
+    }
+    orderKey.current ??= crypto.randomUUID();
+    try {
+      localStorage.setItem(
+        ORDER_KEY_STORAGE_KEY,
+        JSON.stringify({ key: orderKey.current, items: snapshot.items }),
+      );
+    } catch {
+      keyStorageWritable.current = false;
+      // Корзина и оформление остаются доступны без localStorage.
+    }
+    return orderKey.current;
+  }
+
   function subtractSubmitted(submitted: readonly CartItem[]) {
     const quantities = new Map(
       submitted.map((item) => [item.productId, item.quantity]),
@@ -180,6 +220,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return quantity > 0 ? [{ ...item, quantity }] : [];
     });
     commit(remaining, true);
+    orderKey.current = null;
+    try {
+      localStorage.removeItem(ORDER_KEY_STORAGE_KEY);
+    } catch {
+      // In-memory cart.
+    }
     setMessage(null);
   }
 
@@ -202,6 +248,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeItem,
         isCurrentRevision,
         getSnapshot,
+        getOrderKey,
         subtractSubmitted,
       }}
     >

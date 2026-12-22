@@ -38,7 +38,7 @@ export function CheckoutForm({
   onBack,
   onSuccess,
 }: CheckoutFormProps) {
-  const { items, getSnapshot, subtractSubmitted } = useCart();
+  const { items, getSnapshot, getOrderKey, subtractSubmitted } = useCart();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [warning, setWarning] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState<UnavailableOrderItem[]>([]);
@@ -108,7 +108,18 @@ export function CheckoutForm({
         setUnavailable(missing);
         return;
       }
-      const request: OrderRequest = { ...parsed.data, items: snapshot.items };
+      const idempotencyKey = getOrderKey();
+      if (getSnapshot().revision !== snapshot.revision) {
+        setWarning(
+          "Состав корзины изменился. Проверьте обновлённый состав и отправьте заявку ещё раз.",
+        );
+        return;
+      }
+      const request: OrderRequest = {
+        ...parsed.data,
+        items: snapshot.items,
+        idempotencyKey,
+      };
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

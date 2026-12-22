@@ -5,6 +5,8 @@ export const CART_MIN_QUANTITY = 1;
 export const CART_MAX_QUANTITY = 10;
 export const CART_MAX_ITEMS = 50;
 export const CART_STORAGE_KEY = "timez-cart";
+export const ORDER_KEY_STORAGE_KEY = "timez-order-key";
+export const TELEGRAM_TIMEOUT_MS = 5_000;
 export const CART_CHECK_DELAY_MS = 300;
 
 export const Availability = {

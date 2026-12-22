@@ -12,8 +12,16 @@ import { useCart } from "./CartProvider";
 import { useCartCheck } from "./useCartCheck";
 
 export function CartDrawer() {
-  const { items, open, ready, closeCart, message, openerRef, cartButtonRef } =
-    useCart();
+  const {
+    items,
+    open,
+    ready,
+    closeCart,
+    message,
+    openerRef,
+    cartButtonRef,
+    getOrderKey,
+  } = useCart();
   const check = useCartCheck();
   const { data, error, loading, retry } = check;
   const [step, setStep] = useState<"cart" | "checkout" | "success">("cart");
@@ -61,7 +69,10 @@ export function CartDrawer() {
                 error ||
                 unavailable
               }
-              onClick={() => setStep("checkout")}
+              onClick={() => {
+                getOrderKey();
+                setStep("checkout");
+              }}
               arrow
             >
               Оформить заявку
