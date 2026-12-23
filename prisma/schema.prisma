@@ -117,10 +117,12 @@ model OrderItem {
 }
 
 model Admin {
-  id             String @id @default(cuid())
-  login          String @unique
-  passwordHash   String
-  sessionVersion Int    @default(0)
+  id                  String    @id @default(cuid())
+  login               String    @unique
+  passwordHash        String
+  sessionVersion      Int       @default(0)
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
 }
 
 model ShopInfo {

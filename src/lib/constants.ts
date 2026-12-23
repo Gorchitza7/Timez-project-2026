@@ -8,6 +8,11 @@ export const CART_STORAGE_KEY = "timez-cart";
 export const ORDER_KEY_STORAGE_KEY = "timez-order-key";
 export const TELEGRAM_TIMEOUT_MS = 5_000;
 export const CART_CHECK_DELAY_MS = 300;
+export const ADMIN_SESSION_COOKIE = "timez-admin";
+export const ADMIN_SESSION_TTL_SECONDS = 8 * 60 * 60;
+export const ADMIN_LOGIN_ATTEMPTS = 10;
+export const ADMIN_LOCKOUT_MS = 15 * 60 * 1000;
+export const ADMIN_BCRYPT_ROUNDS = 12;
 
 export const Availability = {
   IN_STOCK: "IN_STOCK",

@@ -12,6 +12,10 @@ process.env.TIMEZ_E2E_RUN_ID ??= randomUUID();
 const disabledTelegram = { TELEGRAM_BOT_TOKEN: "", TELEGRAM_CHAT_ID: "" };
 Object.assign(process.env, disabledTelegram);
 
+// Публичный синтетический ключ только для изолированного E2E-сервера.
+const testSessionSecret = "synthetic-e2e-session-key-for-local-tests-only";
+process.env.SESSION_SECRET = testSessionSecret;
+
 const baseURL = "http://127.0.0.1:3100";
 
 export default defineConfig({
@@ -64,7 +68,7 @@ export default defineConfig({
     command: "npm run dev -- --hostname 127.0.0.1 --port 3100",
     url: baseURL,
     reuseExistingServer: false,
-    env: disabledTelegram,
+    env: { ...disabledTelegram, SESSION_SECRET: testSessionSecret },
     timeout: 120_000,
   },
 });

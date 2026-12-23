@@ -20,6 +20,18 @@ const serverEnvSchema = z.object({
 type ServerEnv = z.infer<typeof serverEnvSchema>;
 let serverEnv: ServerEnv | undefined;
 
+const sessionEnvSchema = z.object({ SESSION_SECRET: z.string().min(32) });
+
+/** Отдельная проверка: публичные страницы не требуют настройки авторизации. */
+export function getSessionEnv(): z.infer<typeof sessionEnvSchema> {
+  const result = sessionEnvSchema.safeParse({
+    SESSION_SECRET: process.env.SESSION_SECRET,
+  });
+  if (!result.success)
+    throw new Error("Некорректная переменная окружения: SESSION_SECRET");
+  return result.data;
+}
+
 const telegramEnvSchema = z.object({
   TELEGRAM_BOT_TOKEN: z
     .string()

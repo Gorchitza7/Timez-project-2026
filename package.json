@@ -22,7 +22,7 @@
     "db:seed": "prisma db seed",
     "db:seed:update": "prisma db seed -- --update",
     "db:studio": "prisma studio",
-    "admin:set-password": "tsx --env-file=.env scripts/set-admin-password.ts",
+    "admin:set-password": "tsx --conditions=react-server --env-file=.env scripts/set-admin-password.ts",
     "test": "node scripts/verify-tests.mjs && vitest run",
     "test:unit": "node scripts/verify-tests.mjs && vitest run --project unit",
     "test:integration": "node scripts/verify-tests.mjs && vitest run --project integration",
