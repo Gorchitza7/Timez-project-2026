@@ -18,6 +18,11 @@ export default async function OrdersPage() {
         <p className="mt-8 text-sm text-noir/70">
           Раздел заявок пока недоступен.
         </p>
+        <div className="mt-6">
+          <Button href="/manage-store/images" variant="outline-light" size="s">
+            Изображения товаров
+          </Button>
+        </div>
       </div>
     </main>
   );

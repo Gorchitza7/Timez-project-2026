@@ -20,6 +20,48 @@ const serverEnvSchema = z.object({
 type ServerEnv = z.infer<typeof serverEnvSchema>;
 let serverEnv: ServerEnv | undefined;
 
+const storagePublicEnvSchema = z.object({
+  SUPABASE_URL: z.url({ protocol: /^https?$/ }).refine((value) => {
+    const url = new URL(value);
+    return (
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      url.pathname === "/"
+    );
+  }),
+  SUPABASE_STORAGE_BUCKET: z
+    .string()
+    .regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$(?![\s\S])/),
+});
+const storageEnvSchema = storagePublicEnvSchema.extend({
+  // Принимает и новый sb_secret_…, и прежний service_role JWT.
+  SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1),
+});
+
+/** Публичные URL не требуют привилегированного ключа. */
+export function getStoragePublicEnv(): z.infer<typeof storagePublicEnvSchema> {
+  const result = storagePublicEnvSchema.safeParse({
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    SUPABASE_STORAGE_BUCKET: process.env.SUPABASE_STORAGE_BUCKET,
+  });
+  if (!result.success)
+    throw new Error("Некорректная публичная конфигурация Storage");
+  return result.data;
+}
+
+export function getStorageEnv(): z.infer<typeof storageEnvSchema> {
+  const result = storageEnvSchema.safeParse({
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    SUPABASE_STORAGE_BUCKET: process.env.SUPABASE_STORAGE_BUCKET,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  });
+  if (!result.success)
+    throw new Error("Некорректная серверная конфигурация Storage");
+  return result.data;
+}
+
 const sessionEnvSchema = z.object({ SESSION_SECRET: z.string().min(32) });
 
 /** Отдельная проверка: публичные страницы не требуют настройки авторизации. */

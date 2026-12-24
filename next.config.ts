@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
       storageUrl && storageBucket
         ? [
             new URL(
-              `/storage/v1/object/public/${encodeURIComponent(storageBucket)}/**`,
+              `/storage/v1/object/public/${encodeURIComponent(storageBucket)}/products/**`,
               storageUrl,
             ),
           ]

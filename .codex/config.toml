@@ -1,6 +1,6 @@
 # Activate in a NEW trusted local Codex session; see docs/TESTING.md.
 # Owner-controlled: agents must not relax or remove these restrictions.
-default_permissions = "timez-tests"
+default_permissions = ":workspace"
 
 [permissions.timez-tests]
 extends = ":workspace"

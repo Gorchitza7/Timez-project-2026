@@ -16,6 +16,7 @@ import {
   type ProductPage,
 } from "@/lib/validation/product";
 import { getDb } from "@/server/db";
+import { getProductImageUrl } from "@/server/integrations/storage";
 import type { Prisma } from "@/server/generated/prisma/client";
 import {
   brandSelect,
@@ -45,6 +46,10 @@ type ProductRow = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
 function toProduct(row: ProductRow): Product {
   return {
     ...row,
+    photos: row.photos.map((photo) => ({
+      ...photo,
+      path: getProductImageUrl(photo.path),
+    })),
     price: row.price.toNumber(),
     characteristics: productDataSchema.shape.characteristics.parse(
       row.characteristics,
@@ -128,7 +133,13 @@ export async function getMenuProducts(): Promise<MenuProduct[]> {
       photos: { select: { path: true }, orderBy: { position: "asc" }, take: 1 },
     },
   });
-  return rows.map((row) => ({ ...row, price: row.price.toNumber() }));
+  return rows.map((row) => ({
+    ...row,
+    photos: row.photos.map((photo) => ({
+      path: getProductImageUrl(photo.path),
+    })),
+    price: row.price.toNumber(),
+  }));
 }
 
 export async function getAvailableCategoryCount(
@@ -206,7 +217,9 @@ export async function getProductsForCart(
       product.brand.slug === "timez"
         ? product.name
         : `${product.brand.name} ${product.name}`,
-    imageSrc: product.photos[0]?.path ?? null,
+    imageSrc: product.photos[0]
+      ? getProductImageUrl(product.photos[0].path)
+      : null,
     price: product.price.toNumber(),
     availability: product.availability,
   }));

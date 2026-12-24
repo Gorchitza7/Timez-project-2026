@@ -13,6 +13,9 @@ export const ADMIN_SESSION_TTL_SECONDS = 8 * 60 * 60;
 export const ADMIN_LOGIN_ATTEMPTS = 10;
 export const ADMIN_LOCKOUT_MS = 15 * 60 * 1000;
 export const ADMIN_BCRYPT_ROUNDS = 12;
+export const PRODUCT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const STORAGE_TIMEOUT_MS = 15_000;
+export const IMAGE_UPLOAD_TIMEOUT_MS = 60_000;
 
 export const Availability = {
   IN_STOCK: "IN_STOCK",
