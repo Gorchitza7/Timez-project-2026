@@ -8,10 +8,12 @@ import {
 } from "@/lib/validation/storage";
 import { requireAdmin } from "@/server/auth/guard";
 import {
+  deleteUnattachedImage,
+  verifyUnattachedImage,
+} from "@/server/catalog/product-images";
+import {
   createProductImageUpload,
-  deleteProductImage,
   ImageStorageError,
-  verifyUploadedImage,
 } from "@/server/integrations/storage";
 
 function failure(error: unknown): ImageActionResult<never> {
@@ -36,7 +38,7 @@ export async function verifyImageUploadAction(
 ): Promise<ImageActionResult<VerifiedImage>> {
   await requireAdmin("mutation");
   try {
-    return { success: true, data: await verifyUploadedImage(path) };
+    return { success: true, data: await verifyUnattachedImage(path) };
   } catch (error) {
     return failure(error);
   }
@@ -47,7 +49,7 @@ export async function deleteImageAction(
 ): Promise<ImageActionResult<null>> {
   await requireAdmin("mutation");
   try {
-    await deleteProductImage(path);
+    await deleteUnattachedImage(path);
     return { success: true, data: null };
   } catch (error) {
     return failure(error);

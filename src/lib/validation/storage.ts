@@ -31,6 +31,7 @@ export interface VerifiedImage {
 }
 
 export const imageErrorMessages = {
+  IMAGE_ATTACHED: "Фото уже привязано к товару. Измените его в форме товара.",
   INVALID_FILE: "Выберите файл JPG, PNG или WebP размером до 5 МБ.",
   INVALID_PATH: "Некорректный путь изображения.",
   INVALID_IMAGE:

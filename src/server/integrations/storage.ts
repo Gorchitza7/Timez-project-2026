@@ -136,6 +136,7 @@ async function readImageBytes(
 /** Проверяет реальный объект перед привязкой; непроверенный объект удаляется. */
 export async function verifyUploadedImage(
   input: unknown,
+  options: { cleanupOnFailure?: boolean } = {},
 ): Promise<VerifiedImage> {
   const path = imagePath(input);
   try {
@@ -163,7 +164,8 @@ export async function verifyUploadedImage(
       throw new ImageStorageError("INVALID_IMAGE");
     return { path, url: getProductImageUrl(path) };
   } catch (error) {
-    await cleanupProductImage(path, "validation");
+    if (options.cleanupOnFailure !== false)
+      await cleanupProductImage(path, "validation");
     if (error instanceof ImageStorageError) throw error;
     throw new ImageStorageError("STORAGE_UNAVAILABLE");
   }

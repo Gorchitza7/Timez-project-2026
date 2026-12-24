@@ -5,6 +5,8 @@ const auth = vi.hoisted(() => ({
   session: { adminId: "synthetic-admin", sessionVersion: 1 } as unknown,
   findUnique: vi.fn(),
   destroy: vi.fn(),
+  findPhoto: vi.fn(),
+  queryRaw: vi.fn(),
 }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ has: () => auth.hasCookie }),
@@ -19,7 +21,20 @@ vi.mock("@/server/auth/session", () => ({
   destroyAdminSession: auth.destroy,
 }));
 vi.mock("@/server/db", () => ({
-  getDb: () => ({ admin: { findUnique: auth.findUnique } }),
+  getDb: () => ({
+    admin: { findUnique: auth.findUnique },
+    productPhoto: { findFirst: auth.findPhoto },
+    $transaction: async <T>(
+      run: (tx: {
+        productPhoto: { findFirst: typeof auth.findPhoto };
+        $queryRaw: typeof auth.queryRaw;
+      }) => Promise<T>,
+    ) =>
+      run({
+        productPhoto: { findFirst: auth.findPhoto },
+        $queryRaw: auth.queryRaw,
+      }),
+  }),
 }));
 
 import {
@@ -45,6 +60,8 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ id: "synthetic-admin", sessionVersion: 1 });
   auth.destroy.mockReset();
+  auth.findPhoto.mockReset().mockResolvedValue(null);
+  auth.queryRaw.mockReset().mockResolvedValue([]);
 });
 
 it("прямые Actions, страница и сохранение без сессии отклоняются до Storage и БД", async () => {
