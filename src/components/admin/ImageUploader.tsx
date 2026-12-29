@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
@@ -17,6 +23,10 @@ import {
 } from "@/lib/validation/storage";
 
 interface ImageUploaderProps {
+  label?: string;
+  disabled?: boolean;
+  onUploaded?: (image: VerifiedImage) => void;
+  onBusyChange?: (busy: boolean) => void;
   createUploadAction: (
     input: ImageUploadInput,
   ) => Promise<ImageActionResult<SignedImageUpload>>;
@@ -30,6 +40,10 @@ export function ImageUploader({
   createUploadAction,
   verifyUploadAction,
   deleteAction,
+  label = "Фото товара",
+  disabled = false,
+  onUploaded,
+  onBusyChange,
 }: ImageUploaderProps) {
   const [pending, startTransition] = useTransition();
   const [progress, setProgress] = useState(0);
@@ -41,10 +55,13 @@ export function ImageUploader({
   const [toast, setToast] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    onBusyChange?.(pending || image !== null);
+  }, [pending, image, onBusyChange]);
 
   function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || image) return;
+    if (pending || image || disabled) return;
     const file = new FormData(event.currentTarget).get("image");
     const parsed =
       file instanceof File
@@ -75,7 +92,10 @@ export function ImageUploader({
           if (verified.error.code !== "CLEANUP_FAILED") setImage(null);
           return;
         }
-        setImage(verified.data);
+        if (onUploaded) {
+          onUploaded(verified.data);
+          setImage(null);
+        } else setImage(verified.data);
         setToast("Изображение загружено и проверено.");
         if (fileInput.current) fileInput.current.value = "";
       } catch {
@@ -120,16 +140,16 @@ export function ImageUploader({
             id="product-image"
             name="image"
             type="file"
-            label="Фото товара"
+            label={label}
             accept="image/jpeg,image/png,image/webp"
             hint="JPG, PNG, WebP, до 5 МБ"
-            disabled={pending || image !== null}
+            disabled={disabled || pending || image !== null}
             required
           />
         </div>
         <Button
           type="submit"
-          disabled={image !== null}
+          disabled={disabled || image !== null}
           loading={pending && !confirmDelete}
           loadingLabel={phase || "Загружаем…"}
         >

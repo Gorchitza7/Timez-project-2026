@@ -36,7 +36,7 @@ export function SimilarProducts({
                 />
               }
               imageSrc={product.photos[0]?.path}
-              imageSizes="(min-width: 1480px) 320px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+              imageSizes="(min-width: 1480px) 274px, (min-width: 1024px) calc(25vw - 96px), (min-width: 640px) calc(50vw - 110px), calc(100vw - 98px)"
               characteristics={product.characteristics}
             />
           ))}

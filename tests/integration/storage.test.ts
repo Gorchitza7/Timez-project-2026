@@ -132,7 +132,7 @@ it("проверяет файл ровно 5 МБ; превышение факт
 it.each([
   "../secret",
   "/images/temp/file.png",
-  imagePath.replace("products/", "shop/"),
+  imagePath.replace("products/", "shop/../"),
   `${imagePath}?token=x`,
   `${imagePath}\n`,
 ])(

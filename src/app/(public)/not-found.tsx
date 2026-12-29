@@ -1,4 +1,12 @@
 import { Button } from "@/components/ui/Button";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: { absolute: "404 — Страница не найдена | TIMEZ" },
+  description:
+    "Страница TIMEZ не найдена. Перейдите в каталог часов и аксессуаров.",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

@@ -1,6 +1,29 @@
 import "server-only";
 import { z } from "zod";
 
+const siteUrlSchema = z.url({ protocol: /^https?$/ }).refine((value) => {
+  try {
+    const url = new URL(value);
+    return (
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      url.pathname === "/"
+    );
+  } catch {
+    return false;
+  }
+});
+
+/** Отдельно от секретов БД: используется также robots и корневым layout. */
+export function getSiteUrl(): URL {
+  const result = siteUrlSchema.safeParse(process.env.NEXT_PUBLIC_SITE_URL);
+  if (!result.success)
+    throw new Error("Некорректная переменная окружения: NEXT_PUBLIC_SITE_URL");
+  return new URL(result.data);
+}
+
 const databaseUrlSchema = z
   .url({ protocol: /^postgres(?:ql)?$/ })
   .refine((value) => {

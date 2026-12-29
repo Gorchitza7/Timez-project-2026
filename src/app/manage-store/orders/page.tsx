@@ -1,22 +1,21 @@
-import { Button } from "@/components/ui/Button";
+import { OrdersTable } from "@/components/admin/OrdersTable";
 import { requireAdmin } from "@/server/auth/guard";
+import { listManagedOrders } from "@/server/orders/queries";
+import { parseOrderParams } from "@/lib/validation/admin-order";
 import { Panel } from "../Panel";
-
-export default async function OrdersPage() {
+export default async function OrdersPage(
+  {
+    searchParams,
+  }: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  } = { searchParams: Promise.resolve({}) },
+) {
   await requireAdmin();
+  const { page, status } = parseOrderParams(await searchParams);
+  const data = await listManagedOrders(page, status);
   return (
     <Panel>
-      <div className="flex items-center justify-between gap-6">
-        <h1 className="font-serif text-3xl">Заявки</h1>
-      </div>
-      <p className="mt-8 text-sm text-noir/70">
-        Раздел заявок пока недоступен.
-      </p>
-      <div className="mt-6">
-        <Button href="/manage-store/images" variant="outline-light" size="s">
-          Изображения товаров
-        </Button>
-      </div>
+      <OrdersTable {...data} status={status} />
     </Panel>
   );
 }

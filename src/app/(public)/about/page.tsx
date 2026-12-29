@@ -3,17 +3,23 @@ import { AboutContent } from "@/components/about/AboutContent";
 import { AboutBanner } from "@/components/about/AboutBanner";
 import { AboutBrands } from "@/components/about/AboutBrands";
 import { getBrandsWithCounts } from "@/server/catalog/brands";
-import { getShopInfo } from "@/server/shop/shop-info";
+import { getPublicShopInfo } from "@/server/shop/public-shop-info";
+import { metadataDescription } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "О нас",
-  description:
-    "О магазине TIMEZ: наручные часы и аксессуары, помощь в выборе и контакты магазина.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const info = await getPublicShopInfo();
+  return {
+    title: "О магазине",
+    description: metadataDescription(
+      `О магазине TIMEZ. ${info.title}. ${info.text.trim() || "Информация и контакты магазина."}`,
+    ),
+    alternates: { canonical: "/about" },
+  };
+}
 
 export default async function AboutPage() {
   const [shopInfo, brands] = await Promise.all([
-    getShopInfo(),
+    getPublicShopInfo(),
     getBrandsWithCounts(),
   ]);
   return (

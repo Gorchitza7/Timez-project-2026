@@ -13,6 +13,7 @@ import {
 } from "@/lib/catalog";
 import { getCatalogFilters } from "@/server/catalog/filters";
 import { listProducts } from "@/server/catalog/products";
+import { catalogCanonical } from "@/lib/seo";
 
 interface CatalogPageProps {
   searchParams: Promise<CatalogSearchParams>;
@@ -21,12 +22,21 @@ interface CatalogPageProps {
 export async function generateMetadata({
   searchParams,
 }: CatalogPageProps): Promise<Metadata> {
-  const { title } = await getCatalogFilters(
-    parseCatalogParams(await searchParams),
-  );
+  const params = await searchParams;
+  const options = parseCatalogParams(params);
+  const [filters, result] = await Promise.all([
+    getCatalogFilters(options),
+    listProducts(options),
+  ]);
+  const redirectTo = catalogPageRedirect(params, result.page);
+  if (redirectTo) redirect(redirectTo);
+  const title = `${filters.title}${result.page > 1 ? ` — страница ${result.page}` : ""}`;
   return {
-    title: `${title} | TIMEZ`,
+    title,
     description: `${title}. Каталог TIMEZ: товары, цены в гривнах и статусы наличия. Выбор по бренду и категории.`,
+    alternates: { canonical: catalogCanonical(options, result.page) },
+    robots:
+      params.sort !== undefined ? { index: false, follow: true } : undefined,
   };
 }
 

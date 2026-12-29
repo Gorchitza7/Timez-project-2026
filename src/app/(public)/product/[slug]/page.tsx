@@ -33,8 +33,20 @@ export async function generateMetadata({
       ? product.name
       : `${product.brand.name} ${product.name}`;
   return {
-    title: `${name} — ${formatPrice(product.price)} | TIMEZ`,
+    title: `${name} — ${formatPrice(product.price)}`,
     description: `${name} в каталоге TIMEZ. Цена — ${formatPrice(product.price)}. ${availabilityLabels[product.availability]}. Фотографии и информация о товаре.`,
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: {
+      type: "website",
+      locale: "ru_UA",
+      siteName: "TIMEZ",
+      title: `${name} — ${formatPrice(product.price)} | TIMEZ`,
+      description: `${name}. ${formatPrice(product.price)}. ${availabilityLabels[product.availability]}.`,
+      url: `/product/${product.slug}`,
+      images: product.photos[0]
+        ? [{ url: product.photos[0].path, alt: name }]
+        : [],
+    },
   };
 }
 

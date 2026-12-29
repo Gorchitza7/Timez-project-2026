@@ -13,6 +13,7 @@ import {
 } from "@/server/catalog/product-images";
 import {
   createProductImageUpload,
+  createShopImageUpload,
   ImageStorageError,
 } from "@/server/integrations/storage";
 
@@ -20,6 +21,17 @@ function failure(error: unknown): ImageActionResult<never> {
   const code =
     error instanceof ImageStorageError ? error.code : "STORAGE_UNAVAILABLE";
   return { success: false, error: { code, message: imageErrorMessages[code] } };
+}
+
+export async function createShopImageUploadAction(
+  input: unknown,
+): Promise<ImageActionResult<SignedImageUpload>> {
+  await requireAdmin("mutation");
+  try {
+    return { success: true, data: await createShopImageUpload(input) };
+  } catch (error) {
+    return failure(error);
+  }
 }
 
 export async function createImageUploadAction(

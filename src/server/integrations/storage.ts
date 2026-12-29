@@ -6,7 +6,7 @@ import {
   imageErrorMessages,
   imageExtensions,
   imageUploadSchema,
-  productImagePathSchema,
+  storedImagePathSchema,
   type ImageErrorCode,
   type SignedImageUpload,
   type VerifiedImage,
@@ -41,7 +41,7 @@ function bucket() {
 }
 
 function imagePath(input: unknown): string {
-  const result = productImagePathSchema.safeParse(input);
+  const result = storedImagePathSchema.safeParse(input);
   if (!result.success) throw new ImageStorageError("INVALID_PATH");
   return result.data;
 }
@@ -66,9 +66,22 @@ export function getProductImageUrl(path: string): string {
 export async function createProductImageUpload(
   input: unknown,
 ): Promise<SignedImageUpload> {
+  return createImageUpload(input, "products");
+}
+
+export async function createShopImageUpload(
+  input: unknown,
+): Promise<SignedImageUpload> {
+  return createImageUpload(input, "shop");
+}
+
+async function createImageUpload(
+  input: unknown,
+  folder: "products" | "shop",
+): Promise<SignedImageUpload> {
   const parsed = imageUploadSchema.safeParse(input);
   if (!parsed.success) throw new ImageStorageError("INVALID_FILE");
-  const path = `products/${randomUUID()}.${imageExtensions[parsed.data.mimeType]}`;
+  const path = `${folder}/${randomUUID()}.${imageExtensions[parsed.data.mimeType]}`;
   try {
     // SDK 2.120.0: URL действует 2 часа, expiresIn не поддерживается.
     const { data, error } = await bucket().createSignedUploadUrl(path, {

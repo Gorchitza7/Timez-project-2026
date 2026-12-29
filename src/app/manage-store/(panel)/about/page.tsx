@@ -1,13 +1,26 @@
 import { requireAdmin } from "@/server/auth/guard";
-
+import { getManagedShopInfo } from "@/server/shop/manage-shop";
+import {
+  saveShopInfoAction,
+  cancelShopImagesAction,
+} from "@/actions/shop-info";
+import {
+  createShopImageUploadAction,
+  verifyImageUploadAction,
+  deleteImageAction,
+} from "@/actions/uploads";
+import { ShopInfoForm } from "@/components/admin/ShopInfoForm";
 export default async function ManageAboutPage() {
   await requireAdmin();
+  const info = await getManagedShopInfo();
   return (
-    <>
-      <h1 className="font-serif text-3xl">О магазине</h1>
-      <p className="mt-8 text-sm text-noir/70">
-        Редактирование информации о магазине пока недоступно.
-      </p>
-    </>
+    <ShopInfoForm
+      info={info}
+      saveAction={saveShopInfoAction}
+      cancelAction={cancelShopImagesAction}
+      createUploadAction={createShopImageUploadAction}
+      verifyUploadAction={verifyImageUploadAction}
+      deleteImageAction={deleteImageAction}
+    />
   );
 }

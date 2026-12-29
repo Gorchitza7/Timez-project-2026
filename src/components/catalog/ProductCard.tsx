@@ -34,7 +34,7 @@ export function ProductCard({
   imageSrc,
   action,
   characteristics = [],
-  imageSizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+  imageSizes = "(min-width: 1480px) 382px, (min-width: 1024px) calc((100vw - 334px) / 3), (min-width: 640px) calc(50vw - 110px), calc(100vw - 98px)",
   imageLoading = "lazy",
   headingLevel: Heading = "h3",
 }: ProductCardProps) {

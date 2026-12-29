@@ -2,7 +2,7 @@ import "server-only";
 import { requireAdmin } from "@/server/auth/guard";
 import { getDb } from "@/server/db";
 import type { Prisma } from "@/server/generated/prisma/client";
-import { productImagePathSchema } from "@/lib/validation/storage";
+import { storedImagePathSchema } from "@/lib/validation/storage";
 import {
   cleanupProductImage,
   deleteProductImage,
@@ -33,13 +33,24 @@ export async function assertImagesUnattached(
   ) {
     throw new ImageStorageError("IMAGE_ATTACHED");
   }
+  // Новые фото магазина допускают только shop/, товары — только products/.
+  const shopPaths = paths.filter((path) => path.startsWith("shop/"));
+  if (
+    shopPaths.length &&
+    (await tx.shopInfo.findFirst({
+      where: { images: { hasSome: shopPaths } },
+      select: { id: true },
+    }))
+  ) {
+    throw new ImageStorageError("IMAGE_ATTACHED");
+  }
 }
 
 async function withUnattachedImage<T>(
   input: unknown,
   operation: (path: string) => Promise<T>,
 ): Promise<T> {
-  const parsed = productImagePathSchema.safeParse(input);
+  const parsed = storedImagePathSchema.safeParse(input);
   if (!parsed.success) throw new ImageStorageError("INVALID_PATH");
   // Повторное чтение непосредственно перед внешней операцией, без удержания
   // соединения пула. Остаточная гонка с commit описана в STORAGE.md.
@@ -58,7 +69,7 @@ export async function verifyUnattachedImage(input: unknown) {
       ["INVALID_PATH", "IMAGE_ATTACHED"].includes(error.code)
     )
       throw error;
-    const parsed = productImagePathSchema.safeParse(input);
+    const parsed = storedImagePathSchema.safeParse(input);
     if (parsed.success && (await cleanupNewImages([parsed.data])).length)
       throw new ImageStorageError("CLEANUP_FAILED");
     throw error;
@@ -93,7 +104,7 @@ export async function cleanupNewImages(
 /** Seed-файлы остаются в public; даже не обращаемся к Storage или БД. */
 export function cleanupDetachedImages(paths: readonly string[]) {
   return cleanupNewImages(
-    paths.filter((path) => productImagePathSchema.safeParse(path).success),
+    paths.filter((path) => storedImagePathSchema.safeParse(path).success),
   );
 }
 

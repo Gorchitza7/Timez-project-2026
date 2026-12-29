@@ -1,6 +1,15 @@
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
+import { getSiteUrl } from "@/server/env";
 import { Cinzel, Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
+
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: getSiteUrl(),
+    title: { default: "TIMEZ — часовой бутик", template: "%s | TIMEZ" },
+  };
+}
 
 const cinzel = Cinzel({
   subsets: ["latin"],

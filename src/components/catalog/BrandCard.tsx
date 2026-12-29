@@ -71,7 +71,6 @@ export function BrandCard({
               alt={imageAlt ?? name}
               fill
               loading={imageLoading}
-              unoptimized
               sizes={compact ? "224px" : "(min-width: 640px) 256px, 224px"}
               className="object-contain transition-transform duration-700 ease-boutique group-hover:scale-104 group-focus-visible:scale-104"
             />

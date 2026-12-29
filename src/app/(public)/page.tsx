@@ -9,11 +9,33 @@ import { Banner } from "@/components/home/Banner";
 import { Hero } from "@/components/home/Hero";
 import { QuoteBlock } from "@/components/home/QuoteBlock";
 import { ShowcaseSplit } from "@/components/home/ShowcaseSplit";
+import { getBrandsWithCounts } from "@/server/catalog/brands";
+import { metadataDescription } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "TIMEZ — часовой бутик" };
+export async function generateMetadata(): Promise<Metadata> {
+  const brands = await getBrandsWithCounts();
+  const title = "TIMEZ — часовой бутик";
+  const description = metadataDescription(
+    `Часы и аксессуары в TIMEZ. ${brands.length ? `Бренды: ${brands.map((brand) => brand.name).join(", ")}. ` : ""}Актуальные цены в гривнах, наличие и оформление заявки.`,
+  );
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      siteName: "TIMEZ",
+      locale: "ru_UA",
+      title,
+      description,
+      url: "/",
+      images: [{ url: images.hero.src, alt: images.hero.alt }],
+    },
+  };
+}
 
 // Временные исходники Pixso: заменить вместе с alt перед публикацией (PLAN, п. 25).
-// Компоненты отдают PNG без повторного сжатия, сохраняя качество исходников.
+// Исходники сохраняются; next/image подбирает размер и формат ответа.
 const images = {
   hero: {
     src: "/images/temp/hero-watch.png",

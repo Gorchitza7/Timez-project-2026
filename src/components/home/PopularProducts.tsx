@@ -34,7 +34,7 @@ export function PopularProducts({
                 }
                 imageSrc={product.photos[0]?.path}
                 characteristics={product.characteristics}
-                imageSizes="(min-width: 1024px) 330px, (min-width: 640px) 310px, 275px"
+                imageSizes="(min-width: 1024px) 272px, (min-width: 640px) 252px, 217px"
               />
             </li>
           ))}

@@ -36,8 +36,7 @@ export function ShowcaseSplit({ items }: ShowcaseSplitProps) {
                 src={item.image.src}
                 alt={item.image.alt}
                 fill
-                unoptimized
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                sizes="(min-width: 1480px) 586px, (min-width: 1024px) calc(50vw - 154px), (min-width: 640px) calc(100vw - 178px), calc(100vw - 106px)"
                 className="object-contain drop-shadow-showcase transition-transform duration-500 ease-boutique group-hover:-translate-y-2 group-focus-visible:-translate-y-2"
               />
             </div>

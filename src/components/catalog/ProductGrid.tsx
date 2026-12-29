@@ -31,8 +31,8 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
             />
           }
           imageSrc={product.photos[0]?.path}
-          // Первый ряд содержит до трёх карточек (1 / sm:2 / lg:3).
-          imageLoading={index < 3 ? "eager" : "lazy"}
+          // На мобильном первый ряд — одна карточка; остальные загружает viewport.
+          imageLoading={index === 0 ? "eager" : "lazy"}
           characteristics={product.characteristics}
         />
       ))}

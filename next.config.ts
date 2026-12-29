@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
               `/storage/v1/object/public/${encodeURIComponent(storageBucket)}/products/**`,
               storageUrl,
             ),
+            new URL(
+              `/storage/v1/object/public/${encodeURIComponent(storageBucket)}/shop/**`,
+              storageUrl,
+            ),
           ]
         : [],
   },

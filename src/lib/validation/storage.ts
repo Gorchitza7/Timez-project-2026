@@ -19,6 +19,16 @@ export const productImagePathSchema = z
     /^products\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$(?![\s\S])/,
   );
 
+export const shopImagePathSchema = z
+  .string()
+  .regex(
+    /^shop\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$(?![\s\S])/,
+  );
+export const storedImagePathSchema = z.union([
+  productImagePathSchema,
+  shopImagePathSchema,
+]);
+
 export type ImageUploadInput = z.infer<typeof imageUploadSchema>;
 export type ImageMimeType = ImageUploadInput["mimeType"];
 export interface SignedImageUpload {
@@ -31,7 +41,8 @@ export interface VerifiedImage {
 }
 
 export const imageErrorMessages = {
-  IMAGE_ATTACHED: "Фото уже привязано к товару. Измените его в форме товара.",
+  IMAGE_ATTACHED:
+    "Изображение уже используется. Измените его в соответствующей форме.",
   INVALID_FILE: "Выберите файл JPG, PNG или WebP размером до 5 МБ.",
   INVALID_PATH: "Некорректный путь изображения.",
   INVALID_IMAGE:

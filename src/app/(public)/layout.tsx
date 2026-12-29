@@ -7,7 +7,7 @@ import { CartButton } from "@/components/cart/CartButton";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { getBrandsWithCounts } from "@/server/catalog/brands";
 import { listCategories, getMenuProducts } from "@/server/catalog/products";
-import { getShopInfo } from "@/server/shop/shop-info";
+import { getPublicShopInfo } from "@/server/shop/public-shop-info";
 
 export default async function PublicLayout({
   children,
@@ -20,7 +20,7 @@ export default async function PublicLayout({
     getMenuProducts(),
     getBrandsWithCounts(),
     listCategories(),
-    getShopInfo(),
+    getPublicShopInfo(),
   ]);
   return (
     <CartProvider>

@@ -58,8 +58,7 @@ export function Hero({
                 alt={image.alt}
                 fill
                 preload
-                unoptimized
-                sizes="(min-width: 1024px) 65vw, 110vw"
+                sizes="(min-width: 1024px) calc(110vh - 88px), 110vw"
                 className="object-contain"
               />
             </div>

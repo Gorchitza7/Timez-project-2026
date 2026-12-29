@@ -11,12 +11,18 @@ import { Badge } from "@/components/ui/Badge";
 import { formatModelCount } from "@/lib/format";
 import { getBrandsWithCounts } from "@/server/catalog/brands";
 import { getAvailableCategoryCount } from "@/server/catalog/products";
+import { metadataDescription } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Бренды | TIMEZ",
-  description:
-    "Часы Timex, Casio, Seiko и Orient и аксессуары в часовом бутике TIMEZ.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const brands = await getBrandsWithCounts();
+  return {
+    title: "Бренды",
+    description: metadataDescription(
+      `Бренды в каталоге TIMEZ${brands.length ? `: ${brands.map((brand) => brand.name).join(", ")}` : ""}. Коллекции и количество доступных моделей.`,
+    ),
+    alternates: { canonical: "/brands" },
+  };
+}
 
 // Временные тексты и фото Pixso согласованы для пункта 7; заменить перед публикацией (пункт 25).
 const content = {
@@ -61,7 +67,7 @@ export default async function BrandsPage() {
             const variants = [1, 2, 3, 4] as const;
             return (
               <BrandCard
-                imageLoading={index < 2 ? "eager" : "lazy"}
+                imageLoading={index === 0 ? "eager" : "lazy"}
                 key={brand.slug}
                 {...presentation}
                 href={`/catalog?brand=${encodeURIComponent(brand.slug)}`}
@@ -82,7 +88,7 @@ export default async function BrandsPage() {
               alt={accessories.imageAlt}
               width={1570}
               height={1840}
-              unoptimized
+              sizes="(min-width: 1480px) 840px, (min-width: 1024px) calc(60vw - 48px), (min-width: 768px) calc(75vw - 60px), 615px"
               className="absolute top-3/5 left-1/4 h-180 w-auto max-w-none -translate-y-1/2 object-contain transition-transform duration-700 ease-boutique group-hover:scale-104 group-focus-visible:scale-104 md:left-1/3 md:h-auto md:w-3/4 lg:w-3/5"
             />
           </div>

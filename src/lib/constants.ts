@@ -1,5 +1,13 @@
 export const POPULAR_MODELS_LIMIT = 6;
 export const CATALOG_PAGE_SIZE = 12;
+export const ORDERS_PAGE_SIZE = 12;
+export const orderStatusLabels = {
+  NEW: "Новая",
+  IN_PROGRESS: "В обработке",
+  CONFIRMED: "Подтверждена",
+  COMPLETED: "Завершена",
+  CANCELLED: "Отменена",
+} as const;
 
 export const CART_MIN_QUANTITY = 1;
 export const CART_MAX_QUANTITY = 10;
